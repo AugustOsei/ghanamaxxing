@@ -57,6 +57,11 @@ made. Built by Augustine Osei (August Engine) in one night, launched on X/Linked
 
 ## House rules
 
+- **Submission review includes G-Max notes.** Keep it manual. When asked to approve a pending app, research
+  first-party sources and verify the links. Start with `npm run approve -- <slug> --review-media` and use the
+  maker’s screenshot or video when suitable. Otherwise, use a representative screenshot of the public app, demo, or homepage
+  when available and link a specific official video when available. Use the README’s approval command to publish
+  the app and reviewed notes together. The workflow does not use scheduled jobs.
 - **Batch commits.** Don't commit/push after every change; wait for a meaningful batch or the owner's go-ahead.
 - **Deploy only when asked** ("push it live"): commit, push, then `npx vercel deploy --prod` (GitHub isn't
   connected to Vercel, so a push alone doesn't deploy). Check the live site afterwards.

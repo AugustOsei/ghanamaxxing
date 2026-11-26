@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { submitLaunch, type SubmitState } from "./actions";
+import { SCREENSHOT_MAX_BYTES, SCREENSHOT_TYPES } from "@/lib/submission-media";
 import { LAUNCH_TYPES } from "@/config/launch-types";
 
 const input =
@@ -62,6 +63,31 @@ export function SubmitForm() {
           A short line is enough, but you can leave this blank. During review, we&apos;ll look for public details we can verify to make the app&apos;s page more useful and easier to find.
         </p>
       </div>
+
+      <div>
+        <label className="block" htmlFor="app-screenshot">
+          <span className={label}>Screenshot</span>
+          <span className={hint}>optional</span>
+        </label>
+        <input id="app-screenshot" name="screenshot" type="file" accept={SCREENSHOT_TYPES.join(",")}
+          onChange={(event) => {
+            const field = event.currentTarget;
+            const file = field.files?.[0];
+            field.setCustomValidity(file && file.size > SCREENSHOT_MAX_BYTES ? "Choose a screenshot up to 2 MB." : "");
+            field.reportValidity();
+          }}
+          aria-describedby="app-screenshot-hint"
+          className={`${input} min-w-0 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-surface-2 file:px-4 file:py-2 file:font-semibold file:text-chalk`} />
+        <p id="app-screenshot-hint" className="mt-2 text-sm text-muted">PNG, JPG or WebP, up to 2 MB.</p>
+      </div>
+
+      <label className="block">
+        <span className={label}>App video URL</span>
+        <span className={hint}>optional</span>
+        <input key={k("video_url")} name="video_url" type="url" maxLength={2048}
+          placeholder="https://" defaultValue={v.video_url} aria-describedby="app-video-hint" className={input} />
+        <span id="app-video-hint" className="mt-2 block text-sm text-muted">A public link to a video of your app.</span>
+      </label>
 
       <fieldset>
         <legend className={label}>Category</legend>

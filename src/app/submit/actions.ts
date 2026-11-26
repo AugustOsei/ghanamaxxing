@@ -1,11 +1,13 @@
 "use server";
 
+import sharp from "sharp";
 import { z } from "zod";
 import { LAUNCH_TYPE_VALUES } from "@/config/launch-types";
 import { normaliseUrl, prepareSeedLaunches } from "@/lib/import/launch-input";
 import { receiptEmail, sendMakerEmail } from "@/lib/maker-email";
 import { notifyTeam } from "@/lib/notify";
 import { createServiceClient } from "@/lib/supabase/service";
+import { isPublicVideoUrl, SCREENSHOT_MAX_BYTES, SCREENSHOT_TYPES, SUBMISSION_SCREENSHOT_BUCKET } from "@/lib/submission-media";
 import { visitorIpHash } from "@/lib/visitor";
 
 export type SubmitState = { done?: boolean; error?: string; existing?: { name: string; slug: string }; values?: Record<string, string> };
@@ -19,6 +21,8 @@ const schema = z.object({
   name: z.string().trim().min(1, "Add the name").max(80),
   tagline: z.string().trim().max(100, "Keep the description under 100 characters"),
   type: z.enum(LAUNCH_TYPE_VALUES, { error: "Pick a category" }),
+  video_url: z.string().trim().max(2048, "Keep the video link under 2,048 characters")
+    .refine(isPublicVideoUrl, "Enter a public HTTPS video link").optional(),
   city: z.string().trim().max(80).optional(),
   maker_name: z.string().trim().max(80).optional(),
   email: z.union([z.literal(""), z.string().trim().email("That email doesn't look right").max(200)]).optional(),
@@ -64,18 +68,46 @@ export async function submitLaunch(_prev: SubmitState, formData: FormData): Prom
     { slugs: existing.map((l) => l.slug), urls: existing.map((l) => l.url) },
   );
   if (errors.length) return { values, error: errors[0].messages[0] };
+  const screenshot = formData.get("screenshot");
+  let screenshotBytes: Buffer | undefined;
+  if (screenshot instanceof File && screenshot.size > 0) {
+    if (screenshot.size > SCREENSHOT_MAX_BYTES || !SCREENSHOT_TYPES.includes(screenshot.type)) {
+      return { values, error: "Choose a PNG, JPG or WebP screenshot up to 2 MB." };
+    }
+    try {
+      const image = sharp(await screenshot.arrayBuffer(), { limitInputPixels: 20_000_000 });
+      const { format } = await image.metadata();
+      if (format !== "jpeg" && format !== "png" && format !== "webp") throw new Error("Unsupported image");
+      screenshotBytes = await image.rotate().resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
+        .webp({ quality: 82 }).toBuffer();
+    } catch {
+      return { values, error: "Couldn't read that screenshot. Choose a PNG, JPG or WebP image." };
+    }
+  }
   const row = { ...rows[0], status: "pending" as const, source: d.made_it ? ("maker" as const) : ("ghanamaxxing" as const), launched_at: null };
 
   const { data: launch, error } = await db.from("launches").insert(row).select("id").single();
   if (error) return { values, error: "Couldn't save that. Try again." };
+  const screenshotPath = screenshotBytes ? `${launch.id}.webp` : null;
+  if (screenshotPath && screenshotBytes) {
+    const { error: uploadError } = await db.storage.from(SUBMISSION_SCREENSHOT_BUCKET)
+      .upload(screenshotPath, screenshotBytes, { contentType: "image/webp" });
+    if (uploadError) {
+      await db.from("launches").delete().eq("id", launch.id);
+      return { values, error: "Couldn't save the screenshot. Try again." };
+    }
+  }
   const { error: submissionError } = await db.from("launch_submissions").insert({
     launch_id: launch.id,
     contact_email: d.email || null,
     made_it: Boolean(d.made_it),
     ...(d.ayekoo_updates ? { ayekoo_updates_opted_in_at: new Date().toISOString() } : {}),
     ip_hash: ipHash,
+    ...(screenshotPath ? { screenshot_path: screenshotPath } : {}),
+    ...(d.video_url ? { video_url: d.video_url } : {}),
   });
   if (submissionError) {
+    if (screenshotPath) await db.storage.from(SUBMISSION_SCREENSHOT_BUCKET).remove([screenshotPath]);
     await db.from("launches").delete().eq("id", launch.id);
     return { values, error: "Couldn't save that. Try again." };
   }
@@ -89,6 +121,8 @@ export async function submitLaunch(_prev: SubmitState, formData: FormData): Prom
       ["City", d.city],
       ["Maker", d.maker_name],
       ["Email", d.email],
+      ["Screenshot", screenshotPath ? "Submitted for review" : undefined],
+      ["App video URL", d.video_url],
       ["They made it", d.made_it ? "Yes" : "No"],
     ],
     replyTo: d.email,

@@ -9,7 +9,9 @@
     "lint": "eslint",
     "seed": "tsx scripts/seed.mts",
     "typecheck": "tsc --noEmit",
-    "postinstall": "node scripts/copy-map-worker.mjs"
+    "postinstall": "node scripts/copy-map-worker.mjs",
+    "gmax": "tsx scripts/gmax-notes.mts",
+    "approve": "node --import tsx scripts/approve-launch.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -89,8 +89,7 @@ The footer collects addresses from visitors who want occasional notes about spot
 
 Before sending anything later, add email ownership confirmation and an unsubscribe link. The current `pending` rows are unverified signups.
 
-**Approving submissions** (until admin sign-in exists): Table Editor → schema `ghanamaxxing` → `launches` → set
-`status` from `pending` to `approved`. The submitter's details are in `launch_submissions`.
+**Approving submissions:** Use the manual G-Max approval command below to publish the app and its reviewed notes together. The submitter’s details are in `launch_submissions`.
 
 ## Adding launches in bulk
 
@@ -169,3 +168,43 @@ To run a production build locally next to `npm run dev`: `NEXT_DIST_DIR=.next-bu
 - Saving the Spotlight pick to `spotlights` (no-repeat rule, admin override)
 - Share images per launch (Open Graph), Hubs map layer, weekly ayekoo email to makers
 - Ayekoo phrases in other Ghanaian languages (add to `src/config/ayekoo.ts` once checked by fluent speakers)
+
+## Notes from G-Max, the AI
+
+The existing directory uses reviewed notes checked into `src/lib/gmax-reviewed.ts`.
+Notes appear separately from the maker’s copy. They can link to official demos, screenshots, and
+specific videos. An editor can attach a cleared screenshot to a saved note using its optional
+`screenshot` field with a local WebP path under `public/gmax/`, width and height in pixels, alt text, and a source link.
+
+Apply `20261126000010_gmax_notes.sql` and `20261126000011_submission_media.sql` in order in the Supabase SQL Editor.
+The Add yours form accepts an optional screenshot and app video URL. The screenshot stays in a private
+bucket while the app is pending. Preview those fields during manual review with:
+
+```bash
+npm run approve -- app-slug --review-media
+```
+
+The screenshot preview link expires after 10 minutes. After verifying the media, pass
+`--use-submitted-screenshot` or `--use-submitted-video` when approving to include either item in the notes.
+Include the same screenshot alt text and source metadata used for a manually captured image.
+During review, prepare a JSON file with a `summary`, a `sources` array of `{ label, url }`, and a
+`links` array of `{ kind, label, url }`. Use `try`, `video`, or `screenshots` for the link kind.
+Open the links during review. Use the app, public demo, or homepage for a representative screenshot.
+
+```bash
+npm run approve -- app-slug /tmp/reviewed-notes.json
+npm run approve -- app-slug /tmp/reviewed-notes.json --screenshot /tmp/app-preview.png
+```
+
+For an attached image, include a `screenshot` object with `alt` and `source` (`{ label, url }`).
+The command converts the image to WebP and records its storage path and dimensions.
+The command uploads the asset before publishing and saves the notes and approval in one transaction.
+Use a file containing JSON `null` when review finds no new details worth adding.
+
+For approved apps without reviewed notes, the research worker remains an on-demand tool. It requires
+`OPENAI_API_KEY` for web research. Run it manually in batches of up to 20.
+
+```bash
+npm run gmax -- --limit 5          # research and print a preview
+npm run gmax -- --limit 5 --write  # research and save notes for already-approved apps
+```

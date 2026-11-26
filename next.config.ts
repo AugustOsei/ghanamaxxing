@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   // On Vercel, Next leaves sharp's native files out of functions because its image optimiser doesn't need them. The logo finder does.
   outputFileTracingIncludes: {
     "/api/find-logos": ["./node_modules/sharp/**/*", "./node_modules/@img/**/*"],
+    "/submit": ["./node_modules/sharp/**/*", "./node_modules/@img/**/*"],
   },
   images: {
     // Only our own files and Supabase Storage go through the optimiser, so it can't be used as an

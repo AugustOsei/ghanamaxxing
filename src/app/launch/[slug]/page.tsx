@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/json-ld";
+import { GmaxNotes } from "@/components/gmax-notes";
+import { getGmaxNote } from "@/lib/gmax-notes";
 import { LaunchLogo } from "@/components/launch-logo";
 import { SourceLabel } from "@/components/source-label";
 import { AyekooButton } from "@/components/ayekoo-button";
@@ -46,7 +48,8 @@ export default async function LaunchPage({ params }: Props) {
   if (!launch) notFound();
   const feature = FEATURED_LAUNCHES[launch.slug];
   // A handful of others to suggest after someone says ayekoo (three are picked at random in the browser).
-  const others = (await getApprovedLaunches())
+  const [approved, gmaxNote] = await Promise.all([getApprovedLaunches(), getGmaxNote(launch.id, launch.slug)]);
+  const others = approved
     .filter((l) => l.id !== launch.id)
     .map(({ slug, name, logo_url, type }) => ({ slug, name, logo_url, type }));
 
@@ -179,6 +182,8 @@ export default async function LaunchPage({ params }: Props) {
             ))}
           </p>
         )}
+
+        {gmaxNote && <GmaxNotes note={gmaxNote} />}
 
         <SourceLabel name={launch.name} slug={launch.slug} source={launch.source} claimed={Boolean(launch.claimed_by)} />
 
