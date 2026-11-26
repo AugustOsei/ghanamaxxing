@@ -712,3 +712,25 @@ body {
 .gm-ring-detail { transform: rotateY(180deg); padding: 28px 24px; text-align: center; border-radius: 28px; color: #ececf1; }
 .gm-ring-open-card > .gm-ring-front { border-radius: 28px; }
 .gm-ring.is-open .gm-band-shadow { opacity: 0.3; }
+
+/* A sunken band for one home section (Explore by category): darker than the page so the surface cards lift, with
+   soft top and bottom edges and the Adinkra wall faint inside it. Use once per page, or it stops being a pause. */
+.gm-well { position: relative; isolation: isolate; padding-block: 4.5rem 5rem; }
+.gm-well::before, .gm-well::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.gm-well::before { background: linear-gradient(transparent, #121215 4.5rem, #121215 calc(100% - 4.5rem), transparent); }
+.gm-well::after {
+  /* The wall's symbols are near-black, which vanishes on a band this dark, so here they're cut from a slightly
+     lighter tone instead: the same symbols, pressed into the band rather than printed on it. */
+  background: #2a2a31;
+  -webkit-mask-image: url("/hero/adinkra-pattern.svg"), radial-gradient(90% 70% at 50% 50%, #000 30%, transparent 85%);
+  mask-image: url("/hero/adinkra-pattern.svg"), radial-gradient(90% 70% at 50% 50%, #000 30%, transparent 85%);
+  -webkit-mask-size: 330px auto, 100% 100%;
+  mask-size: 330px auto, 100% 100%;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: repeat, no-repeat;
+  mask-repeat: repeat, no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+@media (min-width: 640px) { .gm-well { padding-block: 6rem 6.5rem; } .gm-well::after { -webkit-mask-size: 460px auto, 100% 100%; mask-size: 460px auto, 100% 100%; } }

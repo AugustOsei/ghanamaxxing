@@ -3,7 +3,7 @@ import type { LaunchType } from "@/config/launch-types";
 
 // Bold, small-scale illustrations: the category colour is the fill, while the
 // light outline keeps each shape legible on the graphite cards.
-export function CategoryDrawing({ type }: { type: LaunchType }) {
+export function CategoryDrawing({ type, className = "pointer-events-none absolute right-2 top-2 h-20 w-20 sm:right-3 sm:top-3 sm:h-24 sm:w-24" }: { type: LaunchType; className?: string }) {
   let drawing: ReactNode;
 
   switch (type) {
@@ -93,7 +93,7 @@ export function CategoryDrawing({ type }: { type: LaunchType }) {
       strokeWidth="4.5"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="category-illustration pointer-events-none absolute right-2 top-2 h-20 w-20 sm:right-3 sm:top-3 sm:h-24 sm:w-24"
+      className={`category-illustration ${className}`}
     >
       <g className="category-character">{drawing}</g>
       <path className="category-sparkle" d="m12 16 3-7 3 7 7 3-7 3-3 7-3-7-7-3Z" fill="currentColor" stroke="none" />

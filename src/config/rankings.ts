@@ -8,8 +8,10 @@ export const BOARDS = {
 
 // Spotlight of the week: picked every Monday (Accra time), the same for everyone all week.
 export const SPOTLIGHT = {
-  /** Slug to feature this week instead of the automatic pick. Set to null to go back to automatic. */
-  pinned: "flyte" as string | null,
+  /** An app to feature instead of the automatic pick, for one week only: `week` is that week's Monday
+   * (YYYY-MM-DD, Accra time). From the next Monday the automatic pick takes over again by itself, so a pin
+   * can't outstay its week. */
+  pinned: { slug: "accra-crazy-trotro", week: "2026-11-23" } as { slug: string; week: string } | null,
   /** A launch isn't picked again within this many weeks (or until everyone eligible has had a turn). */
   noRepeatWeeks: 12,
   /** How many past picks the "Past spotlights" strip shows. */

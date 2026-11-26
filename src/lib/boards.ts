@@ -54,13 +54,17 @@ export function weekStart(date = new Date()) {
   return d.toISOString().slice(0, 10);
 }
 
-// Spotlight of the week: your pin if set, otherwise a random pick for the week from launches that
+// Spotlight of the week: your pin if it's for this week, otherwise a random pick for the week from launches that
 // look good in the spotlight (logo and description first; logo-only if none are complete yet).
 // Once picks are saved in the spotlights table, that also enforces no repeats.
 export function spotlightOfTheWeek(launches: Launch[], date = new Date()) {
-  const pinned = SPOTLIGHT.pinned && launches.find((l) => l.slug === SPOTLIGHT.pinned);
+  const pin = SPOTLIGHT.pinned;
+  const pinned = pin && pin.week === weekStart(date) && launches.find((l) => l.slug === pin.slug);
   if (pinned) return pinned;
-  const complete = launches.filter((l) => l.logo_url && l.description);
-  const eligible = complete.length ? complete : launches.filter((l) => l.logo_url);
-  return weeklyShuffle(eligible.length ? eligible : launches, date)[0] ?? null;
+  // A pinned app has had its week, so the automatic pick passes over it (otherwise it could land on it again
+  // the very next week).
+  const pool = pin ? launches.filter((l) => l.slug !== pin.slug) : launches;
+  const complete = pool.filter((l) => l.logo_url && l.description);
+  const eligible = complete.length ? complete : pool.filter((l) => l.logo_url);
+  return weeklyShuffle(eligible.length ? eligible : pool, date)[0] ?? null;
 }

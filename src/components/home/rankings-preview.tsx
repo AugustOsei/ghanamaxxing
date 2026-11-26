@@ -58,7 +58,7 @@ function BrowseSection({ title, apps, href, linkText, onRefresh }: {
   return (
     <section aria-labelledby={titleId}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id={titleId} className="font-display text-2xl font-semibold sm:text-3xl">{title}</h2>
+        <h2 id={titleId} className="font-display text-xl font-semibold sm:text-2xl">{title}</h2>
         {onRefresh && (
           <button type="button" onClick={onRefresh} className="btn-quiet px-3 py-2 text-sm">
             <span aria-hidden>⟳</span> Pick again

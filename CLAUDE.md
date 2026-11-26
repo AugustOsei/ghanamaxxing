@@ -13,7 +13,8 @@ made. Built by Augustine Osei (August Engine) in one night, launched on X/Linked
   vote counts in lists, winners or "people's choice". Counts appear only on a launch's own page.
 - **Ayekoo, not votes or stars.** One tap, no sign-in, "Ayekoo (Well done, Twi)". The phrase rotates through
   Ghanaian languages via `src/config/ayekoo.ts`; only add phrases checked by fluent speakers.
-- **Spotlight of the week** is a celebration, picked at random (or pinned), never by count.
+- **Spotlight of the week** is a celebration, picked at random (or pinned for one week:
+  `SPOTLIGHT.pinned` takes a slug and that week's Monday, and lapses by itself), never by count.
 - **Honest copy.** Don't overpromise ("everything Ghana is building" was rejected). The home caption speaks for the
   site ("Discover and back the apps and startups coming out of Ghana."); the owner's first-person origin line opens
   the About page, signed (moved there Nov 2026 once the site outgrew its launch-night framing). Describe what it is; don't describe what it isn't. Plain words: "apps and startups"
@@ -32,6 +33,8 @@ made. Built by Augustine Osei (August Engine) in one night, launched on X/Linked
   state).
 - Fonts: Fredoka (display, rounded) and Figtree (body). Sentence case; no all-caps labels.
 - Buttons: `.btn` (glossy black bubble) and `.btn-quiet` (outline), in `globals.css`.
+- One page background (graphite). Sections are separated by space, not alternating shades; the home page has one
+  sunken band (`.gm-well`, Explore by category) with the Adinkra symbols pressed into it. Keep it to one per page.
 - Colour comes from content: each launch type has a ring colour (`src/config/launch-types.ts`).
 - Mobile first: most visitors are on phones on Ghanaian mobile data. Keep pages light.
 
