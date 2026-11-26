@@ -14,8 +14,9 @@ made. Built by Augustine Osei (August Engine) in one night, launched on X/Linked
 - **Ayekoo, not votes or stars.** One tap, no sign-in, "Ayekoo (Well done, Twi)". The phrase rotates through
   Ghanaian languages via `src/config/ayekoo.ts`; only add phrases checked by fluent speakers.
 - **Spotlight of the week** is a celebration, picked at random (or pinned), never by count.
-- **Honest copy.** Don't overpromise ("everything Ghana is building" was rejected). The home caption is the owner's
-  own first-person voice. Describe what it is; don't describe what it isn't. Plain words: "apps and startups"
+- **Honest copy.** Don't overpromise ("everything Ghana is building" was rejected). The home caption speaks for the
+  site ("Discover and back the apps and startups coming out of Ghana."); the owner's first-person origin line opens
+  the About page, signed (moved there Nov 2026 once the site outgrew its launch-night framing). Describe what it is; don't describe what it isn't. Plain words: "apps and startups"
   (not "launches"/"entries"/"builds") in visitor-facing copy.
 - **Listings we added** show one quiet line: "Is this yours? Claim it to update the details." The owner dropped the
   longer "we added this / take it down" caption because it read as unsure. Removal stays in the footer and on About.
@@ -36,8 +37,8 @@ made. Built by Augustine Osei (August Engine) in one night, launched on X/Linked
 
 ## Architecture map
 
-- `src/components/cedi/cedi-band-hero.tsx`: **the home hero since Nov 2026**, for Ghana's new Heritage Series cedi
-  notes. The eight real notes (Bank of Ghana images, credited on the page; `src/config/cedi-notes.ts`, files in
+- `src/components/cedi/cedi-band-hero.tsx`: **the home hero for Nov 2026, now only at `/lab/cedi`**, for Ghana's new
+  Heritage Series cedi notes; the app ring below took over its machinery and the flag. The eight real notes (Bank of Ghana images, credited on the page; `src/config/cedi-notes.ts`, files in
   `public/hero/cedi`, `-sm` versions for the ring) as one ribbon bent round a cylinder in CSS 3D, tilted so the
   fronts show near and the backs inside; drag to spin, tap to open a note (GSAP: it flies out and its back turns
   over like a page). Notes bend because each is cut into strips (`paper.ts`). In the middle, Ghana's flag on a pole:
@@ -47,7 +48,12 @@ made. Built by Augustine Osei (August Engine) in one night, launched on X/Linked
   asking: tribute/fake notes, kente stripe borders, a green or flag-filled map, the word inside the map, cash
   bundles, POV hands, glossy flags, any looping or crossfaded flag video, sine-wave flags. `/lab/cedi` shows the
   band (`?theme=dark`, `?v=pair` for the unfinished girl-and-boy version with stand-in characters).
-- `src/components/hero/hero.tsx`: the original hero, not on the home page while the cedi band is up. Letter grid (3 per row on phones, GHANA/MAXXING wide) and the walk-out
+- `src/components/apps-ring/app-ring-hero.tsx`: **the home hero since late Nov 2026** (also at `/lab/apps` for tuning). The cedi band's
+  ring and flag, but the tiles are the listings (logo, type ring, name). Only 12 (phone) / 18 tiles exist; each picks
+  up the next app in a per-day shuffle as it passes behind the flag, so the ring cycles through every listing and no
+  spot means rank. Each visit starts at a random point in that shuffle (chosen after hydration), so no app gets the
+  first tiles for every visitor that day. Tap a tile: it flies out and turns over to its one-liner and a link to its page. No counts.
+- `src/components/hero/hero.tsx`: the original hero, not on the home page. Letter grid (3 per row on phones, GHANA/MAXXING wide) and the walk-out
   sequencer: two reusable `<video>` players, overlapping chain, rest after a cycle, a cut inside the letter so
   nothing shows through its gaps, Safari Low Power Mode unlock. A frame-by-frame loop fires the bump and handoff and
   pushes characters home. Per-character tuning (`feet`, `edge`, `handoffAt`, `bumpAt`, `exit`) is in
@@ -98,6 +104,7 @@ made. Built by Augustine Osei (August Engine) in one night, launched on X/Linked
 - `hero.tsx` was reformatted mid-session; formatting is inconsistent with the rest (no Prettier config in repo).
 - Safari HEVC playback was only tested via a Chrome simulation of Safari's autoplay rules, not in real Safari.
 - Listings with no city have no map pin, so the map legend leaves them out.
-- The cedi band was only checked in Chrome (desktop and phone sizes). Safari and real budget Android phones (the
+- The app ring (and the cedi band before it) was only checked in Chrome (desktop and phone sizes). Safari and real budget Android phones (the
   flag's cloth sim) still need a look. The Bank of Ghana asks for prior approval to use cedi images; the owner
-  chose to use them with credit. Swap the hero back to `<Hero />` in `src/app/page.tsx` when the moment passes.
+  chose to use them with credit. The cedi band is now only on
+  `/lab/cedi`.

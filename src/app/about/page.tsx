@@ -12,10 +12,13 @@ export default function AboutPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 pt-10">
       <h1 className="font-display text-5xl font-bold tracking-tight">About</h1>
+      <p className="mt-6 font-display text-2xl leading-snug font-semibold tracking-tight text-balance sm:text-3xl">
+        So many wonderful apps and startups are coming out of Ghana, I thought I&apos;d build something to help people
+        discover them and back them. Call it Ghanamaxxing.
+      </p>
       <div className="mt-6 space-y-4 text-lg leading-relaxed text-chalk/90">
         <p>
-          So many good apps and startups are coming out of Ghana, and they&apos;re scattered across X threads,
-          WhatsApp groups and word of mouth. Ghanamaxxing is my attempt to gather them somewhere you can{" "}
+          Right now they&apos;re scattered across X threads, WhatsApp groups and word of mouth. Ghanamaxxing is my attempt to gather them somewhere you can{" "}
           <Link href="/launches" className={link}>browse</Link> them and see where they&apos;re made on a live{" "}
           <Link href="/#map" className={link}>map</Link>. It won&apos;t have everything, but with your help it&apos;ll
           keep growing.
@@ -35,6 +38,10 @@ export default function AboutPage() {
           Building something? <Link href="/submit" className={link}>Add it</Link>.
         </p>
       </div>
+      <p className="mt-8 text-muted">
+        <a href="https://www.linkedin.com/in/augustineosei/" target="_blank" rel="noopener" className={link}>Augustine Osei</a>,{" "}
+        <a href="https://www.augustengine.com" target="_blank" rel="noopener" className={link}>August Engine</a>
+      </p>
     </div>
   );
 }

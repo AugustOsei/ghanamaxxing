@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CediBandHero } from "@/components/cedi/cedi-band-hero";
+import { AppRingHero, type RingApp } from "@/components/apps-ring/app-ring-hero";
 import { CategoryGrid } from "@/components/home/category-grid";
 import { JsonLd } from "@/components/json-ld";
 import { RankingsPreview, type BrowseApp } from "@/components/home/rankings-preview";
 import { SpotlightBanner } from "@/components/home/spotlight-card";
 import { LaunchMap } from "@/components/map/launch-map";
-import { spotlightOfTheWeek, weekStart } from "@/lib/boards";
+import { dailyShuffle, spotlightOfTheWeek, weekStart } from "@/lib/boards";
 import { getApprovedLaunches } from "@/lib/launches";
 import { FEATURED_LAUNCHES } from "@/config/featured-launches";
 import { BOARDS } from "@/config/rankings";
@@ -57,26 +57,28 @@ export default async function HomePage() {
           publisher: { "@type": "Organization", name: "August Engine", url: "https://www.augustengine.com" },
         }}
       />
-      {/* The cedi band, for Ghana's new Heritage Series notes (Nov 2026). The letters hero it replaced is
-          still in src/components/hero/hero.tsx: swap it back with <Hero /> when the moment has passed. */}
-      <CediBandHero theme="dark" />
+      {/* The app ring: the listings themselves round Ghana's flag. It replaced the cedi band (Nov 2026), which is
+          still at /lab/cedi; the original letters hero is in src/components/hero/hero.tsx. */}
+      <AppRingHero
+        apps={dailyShuffle(launches).map(({ slug, name, tagline, type, city, logo_url }): RingApp => ({ slug, name, tagline, type, city, logo_url }))}
+        total={launches.length}
+      />
 
       <div className="gm-adinkra">
       <section className="mx-auto max-w-6xl px-4 pt-16 pb-20 sm:pt-24">
-        <p className="max-w-4xl font-display text-[clamp(1.75rem,5vw,3.25rem)] leading-[1.12] font-semibold tracking-tight text-balance lg:mx-auto lg:text-center">
-          So many wonderful apps and startups are coming out of Ghana, I thought I&apos;d build something to help people{" "}
-          <Link href="/launches" className={link}>discover</Link> them and{" "}
-          <Link href="/launches" className={link}>back</Link> them. Call it Ghanamaxxing.
-        </p>
-        <p className="mt-6 max-w-2xl text-lg text-muted text-pretty lg:mx-auto lg:text-center">
+        <h2 className="max-w-4xl font-display text-[clamp(1.75rem,5vw,3.25rem)] leading-[1.12] font-semibold tracking-tight text-balance md:mx-auto md:text-center">
+          Discover and back the apps and startups coming out of Ghana.
+        </h2>
+        <p className="mt-6 max-w-2xl text-lg text-muted text-pretty md:mx-auto md:text-center">
           <Link href="/launches?type=ai" className={link}>AI</Link> tools,{" "}
           <Link href="/launches?type=fintech" className={link}>fintech</Link>,{" "}
           <Link href="/launches?type=games" className={link}>games</Link> and more, from Accra, Kumasi, Tamale and
-          beyond. Say ayekoo to the ones you love, find the builders on the <a href="#map" className={link}>map</a>, and if
-          you know one we&apos;ve missed or you&apos;re building your own, <Link href="/submit" className={link}>add it</Link>.
+          beyond. Say ayekoo to the ones you love, see where they&apos;re made on the{" "}
+          <a href="#map" className={link}>map</a>, and if you&apos;re building one,{" "}
+          <Link href="/submit" className={link}>add it</Link>.
         </p>
         {/* Live count: grows with every approved launch. "Added this week" only shows when it's true. */}
-        <p className="mt-8 flex items-center gap-2.5 font-display text-lg lg:justify-center lg:text-center">
+        <p className="mt-8 flex items-center gap-2.5 font-display text-lg md:justify-center md:text-center">
           <span aria-hidden className="relative flex h-2.5 w-2.5">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green opacity-60" />
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green" />
@@ -86,7 +88,7 @@ export default async function HomePage() {
             {addedThisWeek > 0 && <span className="text-muted">. {addedThisWeek} added this week</span>}
           </span>
         </p>
-        <div className="mt-6 flex flex-wrap gap-3 lg:justify-center">
+        <div className="mt-6 flex flex-wrap gap-3 md:justify-center">
           <Link href="/launches" className="btn">Explore</Link>
           <Link href="/submit" className="btn-quiet">Add yours</Link>
         </div>

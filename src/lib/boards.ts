@@ -38,6 +38,11 @@ function seededShuffle<T extends { slug: string }>(list: T[], seed: string) {
   return [...list].sort((a, b) => score(a.slug) - score(b.slug));
 }
 
+/** A new order each day (used for the app ring hero, which also starts each visit at a random point in it). */
+export function dailyShuffle<T extends { slug: string }>(list: T[], date = new Date()) {
+  return seededShuffle(list, date.toISOString().slice(0, 10));
+}
+
 function weeklyShuffle<T extends { slug: string }>(list: T[], date = new Date()) {
   return seededShuffle(list, weekStart(date));
 }
