@@ -2608,4 +2608,18 @@ export const gmaxReviewed: Record<string, GmaxNote> = {
     },
     "links": []
   },
+  "king-cap": {
+    summary: "King Cap films a landscape 16:9 video and a portrait 9:16 video at the same time from one take, so you get one for YouTube and one for Reels, TikTok, Shorts and Status. You can move the portrait frame after recording, add captions from speech, and stream both shapes live. It’s free with no account or ads; the Android app installs from its website, and the iPhone version is in beta on TestFlight.",
+    sources: [{ label: "King Cap", url: "https://kingcap.kingbygone.com/" }],
+    screenshot: {
+      path: "/gmax/king-cap-home.webp",
+      width: 960,
+      height: 907,
+      alt: "King Cap’s homepage: “Record once. Get two videos.”, download buttons, and the camera screen framing a 9:16 shot inside a 16:9 one.",
+      source: { label: "Screenshot of King Cap’s homepage", url: "https://kingcap.kingbygone.com/" },
+    },
+    links: [
+      { kind: "try", label: "Get it for Android or the iPhone beta", url: "https://kingcap.kingbygone.com/" },
+    ],
+  },
 };
