@@ -13,7 +13,7 @@ MapLibre + OpenFreeMap · Vercel
   overlapping chain, then rest and repeat. See [Hero characters](#hero-characters).
 - **Search:** the header suggests matching apps as visitors type. `/launches` also has a search field.
 - **Explore** (`/launches`): browse by **Newest** or **Shuffle** (reshuffled every visit), filter by type.
-  The home page shows four apps in each preview and category cards with the current number of approved apps.
+  The home page shows three stacked sections with four cards each: Recently added, a featured category, and Random picks. Each card shows a logo, a short description and a screenshot when available. Pick again refreshes Random picks.
   Nothing is ranked.
 - **Launch pages** (`/launch/[slug]`): each app has its own page and SEO metadata, with a logo, one-liner,
   type, city, link, and the **Ayekoo** button. Search-focused category collections are in `src/config/collections.ts`.
@@ -208,3 +208,5 @@ For approved apps without reviewed notes, the research worker remains an on-dema
 npm run gmax -- --limit 5          # research and print a preview
 npm run gmax -- --limit 5 --write  # research and save notes for already-approved apps
 ```
+
+The homepage uses the first approval timestamp from `20261126000012_launch_listed_at.sql` for Recently added. It uses the listing creation date while that migration is pending.

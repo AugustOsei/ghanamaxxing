@@ -10,21 +10,23 @@ import type { Launch } from "@/lib/types";
 const LAUNCH_COLUMNS =
   "id, slug, name, tagline, description, url, logo_url, image_url, type, city, lat, lng, maker_name, maker_socials, source, status, claimed_by, launched_at, ayekoo_count, created_at";
 
-export async function getApprovedLaunches({ type, limit = 200 }: { type?: LaunchType; limit?: number } = {}) {
+export async function getApprovedLaunches({ type, limit = 200, includeListedAt = false }: { type?: LaunchType; limit?: number; includeListedAt?: boolean } = {}) {
   if (!isSupabaseConfigured) {
     return sampleLaunches()
       .filter((l) => !type || l.type === type)
       .slice(0, limit);
   }
-  const query = createPublicClient()
-    .from("launches")
-    .select(LAUNCH_COLUMNS)
+  const db = createPublicClient();
+  const query = (listedAt: boolean) => db.from("launches")
+    .select(listedAt ? `${LAUNCH_COLUMNS}, listed_at` : LAUNCH_COLUMNS)
     .eq("status", "approved")
-    .order("launched_at", { ascending: false })
-    .limit(type ? 1000 : limit);
-  const { data, error } = await query;
+    .order(listedAt ? "listed_at" : "launched_at", { ascending: false, ...(listedAt ? { nullsFirst: false } : {}) })
+    .limit(type ? 1000 : limit)
+    .overrideTypes<Launch[], { merge: false }>();
+  const result = await query(includeListedAt);
+  const { data, error } = includeListedAt && result.error?.code === "42703" ? await query(false) : result;
   if (error) throw error;
-  const launches = (data as Launch[]).map(withLegacyType);
+  const launches = data.map(withLegacyType);
   return type ? launches.filter((launch) => launch.type === type).slice(0, limit) : launches;
 }
 

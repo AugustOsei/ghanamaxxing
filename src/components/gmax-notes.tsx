@@ -82,7 +82,7 @@ export function GmaxNotes({ note }: { note: GmaxNote }) {
         </figure>
       )}
       {videos.length > 0 && (
-        <div className="mt-5 grid gap-5">
+        <div id="gmax-videos" className="mt-5 grid scroll-mt-28 gap-5">
           {videos.map(({ label, url }) => <GmaxVideo key={url} label={label} url={url} />)}
         </div>
       )}

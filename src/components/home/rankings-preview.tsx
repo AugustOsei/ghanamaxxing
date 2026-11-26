@@ -1,61 +1,127 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { LaunchLogo } from "@/components/launch-logo";
+import { getLaunchType } from "@/config/launch-types";
+import { isOptimizable } from "@/lib/format";
 import type { Launch } from "@/lib/types";
 
-type Tab = { id: string; label: string; blurb: string; launches: Launch[] };
+export type BrowseApp = Pick<Launch, "slug" | "name" | "tagline" | "type" | "logo_url"> & {
+  image?: { url: string; alt: string };
+  summary?: string;
+  videoHref?: string;
+};
 
-// Newest and Shuffle use the same preview size. Shuffle draws a fresh set on every visit.
-export function RankingsPreview({ tabs, all }: { tabs: Tab[]; all: Launch[] }) {
-  const [active, setActive] = useState(tabs[0].id);
-  const [shuffled, setShuffled] = useState<Launch[] | null>(null);
+export function RankingsPreview({ apps, size, featuredType }: {
+  apps: BrowseApp[];
+  size: number;
+  featuredType: Launch["type"];
+}) {
+  const category = getLaunchType(featuredType);
+  const { recentlyAdded, featured, randomPool } = useMemo(() => {
+    const recentlyAdded = apps.slice(0, size);
+    const featured = apps.filter((app) => app.type === featuredType).slice(0, size);
+    const seen = new Set([...recentlyAdded, ...featured].map(({ slug }) => slug));
+    const remaining = apps.filter(({ slug }) => !seen.has(slug));
+    return { recentlyAdded, featured, randomPool: remaining.length >= size ? remaining : apps };
+  }, [apps, featuredType, size]);
+  const [randomPicks, setRandomPicks] = useState<BrowseApp[] | null>(null);
+  const visiblePicks = randomPicks ?? randomPool.slice(0, size);
+
   useEffect(() => {
-    const a = [...all];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    setShuffled(a.slice(0, tabs[0]?.launches.length ?? 0));
-  }, [all, tabs]);
+    setRandomPicks(shuffleApps(randomPool, size));
+  }, [randomPool, size]);
 
-  const tab = tabs.find((t) => t.id === active)!;
-  const launches = tab.id === "shuffle" && shuffled ? shuffled : tab.launches;
   return (
-    <div className="flex h-full flex-col rounded-[2rem] bg-surface p-5 sm:p-7">
-      <div role="tablist" aria-label="Browse" className="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            role="tab"
-            aria-selected={t.id === active}
-            onClick={() => setActive(t.id)}
-            className={`shrink-0 rounded-full px-4 py-2 font-display text-[15px] font-semibold transition-colors ${
-              t.id === active ? "bg-coal text-chalk shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]" : "text-muted hover:text-chalk"
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-      {tab.blurb && <p className="mt-4 px-1 text-sm text-muted">{tab.blurb}</p>}
-      <ul role="tabpanel" className={`${tab.blurb ? "mt-3" : "mt-4"} flex flex-1 flex-col justify-evenly`}>
-        {launches.map((l) => (
-          <li key={l.id}>
-            <Link href={`/launch/${l.slug}`} className="group flex items-center gap-4 rounded-2xl px-2 py-3 hover:bg-surface-2">
-              <LaunchLogo name={l.name} logoUrl={l.logo_url} type={l.type} size={44} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-display text-lg font-semibold">{l.name}</span>
-                <span className="block truncate text-sm text-muted">{l.tagline}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <Link href={`/launches?board=${tab.id}`} className="mt-4 self-start px-1 font-display font-semibold underline decoration-line underline-offset-4 hover:decoration-chalk">
-        {tab.id === "shuffle" ? "Shuffle everything" : "See everything new"}
-      </Link>
+    <div className="min-w-0 space-y-8 sm:space-y-10">
+      <BrowseSection title="Recently added" apps={recentlyAdded} href="/launches" linkText="Explore all apps" />
+      {featured.length > 0 && (
+        <BrowseSection title={`Featured category: ${category.label}`} apps={featured}
+          href={`/launches?type=${featuredType}`} linkText={`Explore ${category.label.toLowerCase()}`} />
+      )}
+      <BrowseSection title="Random picks" apps={visiblePicks} href="/launches?board=shuffle" linkText="Explore more apps"
+        onRefresh={randomPool.length > 1 ? () => setRandomPicks(shuffleApps(randomPool, size, visiblePicks[0]?.slug)) : undefined} />
     </div>
   );
+}
+
+function BrowseSection({ title, apps, href, linkText, onRefresh }: {
+  title: string;
+  apps: BrowseApp[];
+  href: string;
+  linkText: string;
+  onRefresh?: () => void;
+}) {
+  const titleId = useId();
+  return (
+    <section aria-labelledby={titleId}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id={titleId} className="font-display text-2xl font-semibold sm:text-3xl">{title}</h2>
+        {onRefresh && (
+          <button type="button" onClick={onRefresh} className="btn-quiet px-3 py-2 text-sm">
+            <span aria-hidden>⟳</span> Pick again
+          </button>
+        )}
+      </div>
+
+      {apps.length ? (
+        <ul aria-label={title}
+          className="mt-3 grid auto-cols-[min(76vw,17rem)] grid-flow-col gap-3 overflow-x-auto rounded-2xl pb-3 [scrollbar-width:thin] snap-x snap-proximity lg:grid-flow-row lg:grid-cols-4 lg:overflow-visible lg:pb-0">
+          {apps.map((app) => {
+            const category = getLaunchType(app.type);
+            return (
+              <li key={app.slug} className="flex min-w-0 snap-start flex-col overflow-hidden rounded-2xl border border-line bg-surface">
+                {!app.image && app.videoHref && (
+                  <Link href={app.videoHref} aria-label={`Watch ${app.name} video`}
+                    className="grid aspect-[16/10] place-items-center border-b border-line bg-coal font-display font-semibold text-muted hover:text-chalk">
+                    <span><span aria-hidden>▶</span> Watch</span>
+                  </Link>
+                )}
+                <Link href={`/launch/${app.slug}`} className="group block focus-visible:outline-offset-[-2px]">
+                  {app.image && (
+                    <div className="relative aspect-[16/10] overflow-hidden border-b border-line bg-coal">
+                      <Image src={app.image.url} alt={app.image.alt} fill unoptimized={!isOptimizable(app.image.url)}
+                        sizes="(max-width: 1023px) 272px, 270px" className="object-cover object-top" />
+                    </div>
+                  )}
+                  <div className="flex min-w-0 items-center gap-2.5 px-3.5 pt-3.5">
+                    <LaunchLogo name={app.name} logoUrl={app.logo_url} type={app.type} size={36} />
+                    <div className="min-w-0">
+                      <h3 className="break-words font-display text-lg leading-tight font-semibold group-hover:underline">{app.name}</h3>
+                      <p className="mt-0.5 text-xs font-medium" style={{ color: category.color }}>{category.label}</p>
+                    </div>
+                  </div>
+                  <p className="px-3.5 pb-3.5 pt-2 text-sm leading-relaxed text-muted">{app.summary ?? app.tagline}</p>
+                </Link>
+                {app.image && app.videoHref && (
+                  <Link href={app.videoHref} aria-label={`Watch ${app.name} video`}
+                    className="mx-3.5 mb-3.5 mt-auto self-start rounded-full border border-line px-2.5 py-1 text-xs font-semibold hover:border-muted">
+                    <span aria-hidden>▶</span> Watch
+                  </Link>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      ) : <p className="mt-4 text-sm text-muted">No apps to show yet.</p>}
+
+      <Link href={href} className="mt-3 inline-block px-1 font-display font-semibold underline decoration-line underline-offset-4 hover:decoration-chalk">
+        {linkText}
+      </Link>
+    </section>
+  );
+}
+
+function shuffleApps(apps: BrowseApp[], size: number, previous?: string) {
+  const shuffled = [...apps];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  if (shuffled.length > 1 && shuffled[0].slug === previous) {
+    [shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]];
+  }
+  return shuffled.slice(0, size);
 }

@@ -3,6 +3,7 @@
 export const BOARDS = {
   /** How many launches each board shows on the home page. */
   previewSize: 4,
+  featuredType: "games",
 } as const;
 
 // Spotlight of the week: picked every Monday (Accra time), the same for everyone all week.

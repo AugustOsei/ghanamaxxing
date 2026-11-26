@@ -2596,6 +2596,16 @@ export const gmaxReviewed: Record<string, GmaxNote> = {
         "url": "https://ghanacodeclub.org/"
       }
     ],
+    "screenshot": {
+      "path": "/gmax/ghana-code-club.webp",
+      "width": 960,
+      "height": 651,
+      "alt": "Ghana Code Club’s programmes page introduces its digital skills training for young people.",
+      "source": {
+        "label": "Screenshot from Ghana Code Club’s programmes page",
+        "url": "https://ghanacodeclub.org/programs"
+      }
+    },
     "links": []
   },
 };

@@ -3,11 +3,14 @@ import Link from "next/link";
 import { CediBandHero } from "@/components/cedi/cedi-band-hero";
 import { CategoryGrid } from "@/components/home/category-grid";
 import { JsonLd } from "@/components/json-ld";
-import { RankingsPreview } from "@/components/home/rankings-preview";
-import { SpotlightCard } from "@/components/home/spotlight-card";
+import { RankingsPreview, type BrowseApp } from "@/components/home/rankings-preview";
+import { SpotlightBanner } from "@/components/home/spotlight-card";
 import { LaunchMap } from "@/components/map/launch-map";
-import { BOARD_TABS, boardPreviews, spotlightOfTheWeek, weekStart } from "@/lib/boards";
+import { spotlightOfTheWeek, weekStart } from "@/lib/boards";
 import { getApprovedLaunches } from "@/lib/launches";
+import { FEATURED_LAUNCHES } from "@/config/featured-launches";
+import { BOARDS } from "@/config/rankings";
+import { getGmaxNotes } from "@/lib/gmax-notes";
 import { SITE } from "@/config/site";
 
 export const revalidate = 60;
@@ -17,11 +20,31 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 const link = "underline decoration-2 decoration-line underline-offset-[0.18em] transition-colors hover:decoration-chalk";
 
 export default async function HomePage() {
-  const launches = await getApprovedLaunches();
+  const launches = await getApprovedLaunches({ includeListedAt: true });
   const spotlight = spotlightOfTheWeek(launches);
-  const boards = boardPreviews(launches);
-  const weekAgo = Date.now() - 7 * 86_400_000;
-  const addedThisWeek = launches.filter((l) => new Date(l.launched_at ?? l.created_at).getTime() > weekAgo).length;
+  const notes = await getGmaxNotes(launches);
+  const week = weekStart();
+  const listedTime = (launch: (typeof launches)[number]) => Date.parse(launch.listed_at ?? launch.created_at);
+  const addedThisWeek = launches.filter((launch) => listedTime(launch) >= Date.parse(week)).length;
+
+  const apps = [...launches]
+    .sort((a, b) => listedTime(b) - listedTime(a) || a.slug.localeCompare(b.slug))
+    .map((launch): BrowseApp => {
+      const { id, slug, name, tagline, type, logo_url, image_url } = launch;
+      const note = notes.get(id);
+      const feature = FEATURED_LAUNCHES[slug];
+      const imageUrl = note?.screenshot?.path ?? image_url ?? feature?.imageUrl;
+      const alt = note?.screenshot?.alt ?? (image_url ? `Screenshot of ${name}` : feature?.imageAlt);
+      const summary = note?.summary.trim().split(/(?<=[.!?])\s/)[0];
+      return {
+        slug, name, tagline, type, logo_url,
+        image: imageUrl ? { url: imageUrl, alt: alt ?? `Screenshot of ${name}` } : undefined,
+        videoHref: feature?.videoUrl
+          ? feature.videoPoster ? `/launch/${slug}#featured-video` : feature.videoUrl
+          : note?.links.some((item) => item.kind === "video") ? `/launch/${slug}#gmax-videos` : undefined,
+        summary: summary && summary.length > 150 ? `${summary.slice(0, 147).trimEnd()}…` : summary,
+      };
+    });
 
   return (
     <>
@@ -70,9 +93,9 @@ export default async function HomePage() {
       </section>
       </div>
 
-      <section aria-label="Spotlight of the week and browse" className="mx-auto grid max-w-6xl grid-cols-1 gap-4 px-4 lg:grid-cols-[5fr_7fr]">
-        {spotlight && <SpotlightCard launch={spotlight} week={weekStart()} />}
-        <RankingsPreview tabs={BOARD_TABS.map((t) => ({ ...t, launches: boards[t.id] }))} all={launches} />
+      <section id="discover" aria-label="Spotlight of the week and browse" className="mx-auto max-w-6xl scroll-mt-28 space-y-5 px-4">
+        {spotlight && <SpotlightBanner launch={spotlight} note={notes.get(spotlight.id)} />}
+        <RankingsPreview apps={apps} size={BOARDS.previewSize} featuredType={BOARDS.featuredType} />
       </section>
 
       <CategoryGrid launches={launches} />

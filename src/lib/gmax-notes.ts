@@ -12,7 +12,29 @@ export async function getGmaxNote(id: string, slug: string) {
     if (error.code !== "PGRST205" && error.code !== "42P01") console.error("G-Max notes read failed", error.code);
     return null;
   }
-  const parsed = gmaxNote.safeParse(data?.note);
+  return storedNote(data?.note);
+}
+
+export async function getGmaxNotes(launches: { id: string; slug: string }[]) {
+  const notes = new Map<string, NonNullable<ReturnType<typeof storedNote>>>();
+  const missing = [];
+  for (const { id, slug } of launches) {
+    if (Object.hasOwn(gmaxReviewed, slug)) notes.set(id, gmaxReviewed[slug]);
+    else if (!id.startsWith("sample-")) missing.push(id);
+  }
+  if (missing.length && isSupabaseConfigured) {
+    const { data, error } = await createPublicClient().from("gmax_notes").select("launch_id, note").in("launch_id", missing);
+    if (error && error.code !== "PGRST205" && error.code !== "42P01") console.error("G-Max notes read failed", error.code);
+    for (const row of data ?? []) {
+      const note = storedNote(row.note);
+      if (note) notes.set(row.launch_id, note);
+    }
+  }
+  return notes;
+}
+
+function storedNote(value: unknown) {
+  const parsed = gmaxNote.safeParse(value);
   if (!parsed.success) return null;
   const note = parsed.data;
   if (note.screenshot) {

@@ -26,4 +26,5 @@ export type Launch = {
   launched_at: string | null;
   ayekoo_count: number;
   created_at: string;
+  listed_at?: string | null;
 };
