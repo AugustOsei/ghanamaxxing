@@ -2622,4 +2622,23 @@ export const gmaxReviewed: Record<string, GmaxNote> = {
       { kind: "try", label: "Get it for Android or the iPhone beta", url: "https://kingcap.kingbygone.com/" },
     ],
   },
+  "sanbra-hands": {
+    summary: "Sanbra Hands develops custom web applications for Ghanaian organizations, including operational tools, portals, reporting applications and integrations. Its public approval-workflow demo lets you submit a fictional request, switch between requester and reviewer, and see how a decision is recorded. Projects are scoped and quoted after a conversation; the demo illustrates a possible workflow, not delivered client work.",
+    sources: [
+      { label: "Sanbra Hands", url: "https://www.sanbrahands.africa/" },
+      { label: "Custom web applications", url: "https://www.sanbrahands.africa/custom-web-applications" },
+      { label: "Illustrative approval workflow", url: "https://www.sanbrahands.africa/examples/approval-workflow" },
+    ],
+    screenshot: {
+      path: "/gmax/sanbra-hands-home.webp",
+      width: 960,
+      height: 633,
+      alt: "Sanbra Hands’ homepage introduces custom web applications and a three-step scoping process.",
+      source: { label: "Screenshot of Sanbra Hands’ homepage", url: "https://www.sanbrahands.africa/" },
+    },
+    links: [
+      { kind: "try", label: "Try the approval workflow demo", url: "https://www.sanbrahands.africa/examples/approval-workflow" },
+      { kind: "try", label: "Prepare a workflow brief", url: "https://www.sanbrahands.africa/workflow-brief" },
+    ],
+  },
 };
