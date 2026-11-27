@@ -2738,4 +2738,24 @@ export const gmaxReviewed: Record<string, GmaxNote> = {
       { kind: "try", label: "Request an enterprise account", url: "https://www.printmote.com/enterprise" },
     ],
   },
+  konzoom: {
+    summary: "Konzoom is an online grocery store for shoppers in Ghana. You can browse groceries and household essentials, add them to a cart and check out on its website or mobile app. The store lists delivery areas in Accra, Tema, Aburi and Kasoa, with other regions available by arrangement.",
+    sources: [
+      { label: "Konzoom", url: "https://konzoom.shop/" },
+      { label: "Delivery areas", url: "https://konzoom.shop/pages/delivery-areas" },
+      { label: "Konzoom help center", url: "https://konzoom.shop/apps/help-center" },
+    ],
+    screenshot: {
+      path: "/gmax/konzoom.webp",
+      width: 960,
+      height: 633,
+      alt: "Konzoom’s storefront shows a grocery order and its online shopping navigation.",
+      source: { label: "Screenshot of Konzoom’s storefront", url: "https://konzoom.shop/" },
+    },
+    links: [
+      { kind: "try", label: "Shop on Konzoom", url: "https://konzoom.shop/collections" },
+      { kind: "try", label: "Get Konzoom on Google Play", url: "https://play.google.com/store/apps/details?id=com.buyer.conzume" },
+      { kind: "try", label: "Get Konzoom on the App Store", url: "https://apps.apple.com/gh/app/konzoom/id6450846454" },
+    ],
+  },
 };
