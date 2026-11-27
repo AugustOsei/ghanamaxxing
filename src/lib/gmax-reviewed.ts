@@ -2641,4 +2641,83 @@ export const gmaxReviewed: Record<string, GmaxNote> = {
       { kind: "try", label: "Prepare a workflow brief", url: "https://www.sanbrahands.africa/workflow-brief" },
     ],
   },
+  "sirius-skills": {
+    summary: "Sirius Skills is preparing mobile-first training in data analytics, business analytics and AI for learners in Ghana. Its courses focus on practical projects and portfolio work. Applications are currently closed, but you can express interest in the next cohort.",
+    sources: [
+      { label: "Sirius Skills", url: "https://siriusskills.co/" },
+      { label: "Course overview", url: "https://siriusskills.co/overview" },
+    ],
+    screenshot: {
+      path: "/gmax/sirius-skills.webp",
+      width: 960,
+      height: 633,
+      alt: "Sirius Skills’ homepage introduces its data analytics and digital skills courses.",
+      source: { label: "Screenshot of Sirius Skills’ homepage", url: "https://siriusskills.co/" },
+    },
+    links: [
+      { kind: "try", label: "Explore the courses", url: "https://siriusskills.co/overview" },
+      { kind: "try", label: "Express interest in the next cohort", url: "https://siriusskills.co/express-interest" },
+    ],
+  },
+  drugnet: {
+    summary: "DrugNet lets people in Ghana order medication online, upload prescriptions and speak with a pharmacist before delivery. Its app also supports refill scheduling and reminders. You can start an order on its website.",
+    sources: [
+      { label: "DrugNet", url: "https://www.drugnet.com.gh/" },
+      { label: "How DrugNet works", url: "https://www.drugnet.com.gh/how-it-works" },
+    ],
+    screenshot: {
+      path: "/gmax/drugnet.webp",
+      width: 960,
+      height: 633,
+      alt: "DrugNet’s homepage introduces online medication orders and delivery.",
+      source: { label: "Screenshot of DrugNet’s homepage", url: "https://www.drugnet.com.gh/" },
+    },
+    links: [
+      { kind: "try", label: "Order medication", url: "https://orders.drugnet.com.gh/" },
+    ],
+  },
+  plastickonnect: {
+    summary: "PlasticKonnect is preparing a recycling pickup and rewards pilot at the University of Ghana. Its planned app lets people schedule plastic collections and earn EcoPoints after verified pickups. The service is currently taking waitlist signups.",
+    sources: [{ label: "PlasticKonnect", url: "https://www.plastickonnect.com/" }],
+    screenshot: {
+      path: "/gmax/plastickonnect.webp",
+      width: 960,
+      height: 633,
+      alt: "PlasticKonnect’s homepage shows its planned recycling pickup app and pilot waitlist.",
+      source: { label: "Screenshot of PlasticKonnect’s homepage", url: "https://www.plastickonnect.com/" },
+    },
+    links: [
+      { kind: "try", label: "Join the pilot waitlist", url: "https://www.plastickonnect.com/" },
+    ],
+  },
+  autopadi: {
+    summary: "AutoPadi connects drivers in Ghana with mechanics and emergency vehicle help. Its app also offers repair tracking, service records and access to auto parts. It is available on the App Store and Google Play.",
+    sources: [{ label: "AutoPadi", url: "https://www.autopadi.com/" }],
+    screenshot: {
+      path: "/gmax/autopadi.webp",
+      width: 960,
+      height: 633,
+      alt: "AutoPadi’s homepage introduces mechanic matching and emergency assistance for drivers.",
+      source: { label: "Screenshot of AutoPadi’s homepage", url: "https://www.autopadi.com/" },
+    },
+    links: [
+      { kind: "try", label: "Get AutoPadi on the App Store", url: "https://apps.apple.com/gh/app/autopadi/id6761725676" },
+      { kind: "try", label: "Get AutoPadi on Google Play", url: "https://play.google.com/store/apps/details?id=com.ernesteshun.autopadi" },
+      { kind: "video", label: "Watch the AutoPadi launch clip", url: "https://www.youtube.com/watch?v=cM5Y70EIYKE" },
+    ],
+  },
+  "swiftway-shippers": {
+    summary: "Swiftway Shippers offers a digital platform for requesting freight quotes, booking air and sea shipments and tracking cargo. It also describes customs clearance services for importers and exporters. You can sign up through its shipping platform.",
+    sources: [{ label: "Swiftway Shippers", url: "https://swiftwayshippers.com/" }],
+    screenshot: {
+      path: "/gmax/swiftway-shippers.webp",
+      width: 960,
+      height: 633,
+      alt: "Swiftway Shippers’ homepage shows its digital freight platform and shipping dashboard.",
+      source: { label: "Screenshot of Swiftway Shippers’ homepage", url: "https://swiftwayshippers.com/" },
+    },
+    links: [
+      { kind: "try", label: "Open the shipping platform", url: "https://app.swiftwayshippers.com/user" },
+    ],
+  },
 };
