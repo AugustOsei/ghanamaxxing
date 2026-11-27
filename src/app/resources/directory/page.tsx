@@ -16,7 +16,7 @@ export default function DirectoryPage() {
       <nav aria-label="Directory sections" className="mt-9 flex flex-wrap gap-2 border-b border-line pb-9">
         {DIRECTORY.map((section) => <a key={section.id} href={`#${section.id}`} className="btn-quiet text-sm">{section.title} <span aria-hidden="true">↓</span></a>)}
       </nav>
-      <div className="mt-5 flex items-center justify-between gap-4 text-sm text-muted"><span>Checked 16 November 2026 · Check each site for current dates and eligibility.</span><Link href="/resources/guides" className="shrink-0 font-display font-semibold underline decoration-line underline-offset-4 hover:text-chalk">Read guides →</Link></div>
+      <div className="mt-5 flex items-center justify-between gap-4 text-sm text-muted"><span>Updated 27 November 2026 · Check each site for current dates and eligibility.</span><Link href="/resources/guides" className="shrink-0 font-display font-semibold underline decoration-line underline-offset-4 hover:text-chalk">Read guides →</Link></div>
       {DIRECTORY.map((section) => (
         <section key={section.id} id={section.id} className="scroll-mt-6 border-b border-line py-12 sm:py-16" aria-labelledby={`${section.id}-heading`}>
           <div className="mb-6 max-w-2xl"><h2 id={`${section.id}-heading`} className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{section.title}</h2><p className="mt-3 text-chalk/75">{section.intro}</p></div>

@@ -48,6 +48,7 @@ export const DIRECTORY: DirectorySection[] = [
       { name: "Impact Hub Accra", description: "An Accra community and programmes for entrepreneurs working on social change.", url: "https://accra.impacthub.net/", location: "Accra" },
       { name: "Startup Grind Accra", description: "The Accra chapter of a founder community, with gatherings listed on its own site.", url: "https://www.startupgrind.com/Accra/", location: "Accra" },
       { name: "StartUpGh", description: "A Ghanaian startup ecosystem organisation sharing events, programmes and opportunities.", url: "https://startupgh.org/", location: "Ghana" },
+      { name: "Venture Nest", description: "An Osu workspace and founder community with practical programmes, events and ecosystem connections.", url: "https://venturenest.space/", location: "Osu, Accra" },
     ],
   },
   {
