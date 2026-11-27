@@ -2720,4 +2720,22 @@ export const gmaxReviewed: Record<string, GmaxNote> = {
       { kind: "try", label: "Open the shipping platform", url: "https://app.swiftwayshippers.com/user" },
     ],
   },
+  printmote: {
+    summary: "Printmote handles custom printing for businesses and events in Accra. You can send artwork and order details through WhatsApp, confirm the print specifications and payment, then have the finished items delivered. Its site shows business cards, banners, clothing, packaging and more, plus an enterprise account option.",
+    sources: [
+      { label: "Printmote", url: "https://www.printmote.com/" },
+      { label: "Printmote Assurance", url: "https://www.printmote.com/assurance" },
+    ],
+    screenshot: {
+      path: "/gmax/printmote.webp",
+      width: 960,
+      height: 633,
+      alt: "Printmote’s homepage introduces custom printing, delivery and WhatsApp ordering in Accra.",
+      source: { label: "Screenshot of Printmote’s homepage", url: "https://www.printmote.com/" },
+    },
+    links: [
+      { kind: "try", label: "Start an order on WhatsApp", url: "https://wa.me/233543982124" },
+      { kind: "try", label: "Request an enterprise account", url: "https://www.printmote.com/enterprise" },
+    ],
+  },
 };
