@@ -57,11 +57,23 @@ made. Built by Augustine Osei (August Engine) in one night, launched on X/Linked
 
 ## House rules
 
-- **Submission review includes G-Max notes.** Keep it manual. When asked to approve a pending app, research
-  first-party sources and verify the links. Start with `npm run approve -- <slug> --review-media` and use the
-  maker’s screenshot or video when suitable. Otherwise, use a representative screenshot of the public app, demo, or homepage
-  when available and link a specific official video when available. Use the README’s approval command to publish
-  the app and reviewed notes together. The workflow does not use scheduled jobs.
+- **Every new app gets a complete manual review before it is listed.** This applies when the owner asks to add
+  one or several apps, when approving a maker submission, and when using seed or admin import. Do not treat the
+  basic listing fields or an import command as the finished work. For each app, verify its identity, official
+  website and working destination links; check first-party sources for what the product currently does, whether
+  it is live, in beta or taking signups, and its type and city. Keep the public listing simple, then write a
+  separate, sourced G-Max note with useful official links.
+- **Review media for every new app.** Check the official site, app or demo and the maker's linked channels for
+  a representative screenshot and a specific official product or demo video. Capture a screenshot of the public
+  app, demo or homepage when suitable; record its source, alt text and dimensions. Link a specific official video
+  when verified. A channel homepage or an unverified third-party video is not a substitute. If no suitable
+  screenshot or verified video exists, say so in the completion report instead of silently skipping the check.
+- **Choose the publishing path after the review.** For a pending maker submission, start with
+  `npm run approve -- <slug> --review-media`, inspect submitted media, and use the README approval command to
+  publish the listing and reviewed note together. For an owner-found or bulk-added app, prepare the reviewed
+  note and screenshot before running seed or admin import; those import paths publish approved rows immediately
+  but do not create G-Max notes. Follow the README's checked-in-note path if the G-Max database migrations are
+  not applied. Verify that each finished public page shows its note and image. No scheduled jobs are used.
 - **Batch commits.** Don't commit/push after every change; wait for a meaningful batch or the owner's go-ahead.
 - **Deploy only when asked** ("push it live"): commit, push, then `npx vercel deploy --prod` (GitHub isn't
   connected to Vercel, so a push alone doesn't deploy). Check the live site afterwards.

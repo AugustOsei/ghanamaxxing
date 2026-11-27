@@ -10,6 +10,8 @@ import { createClient } from "@supabase/supabase-js";
 import { existsSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { parseLaunchFile, prepareSeedLaunches, type RowProblem } from "../src/lib/import/launch-input.ts";
+import { gmaxNote } from "../src/lib/gmax-note.ts";
+import { gmaxReviewed } from "../src/lib/gmax-reviewed.ts";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
@@ -57,6 +59,23 @@ if (errors.length) {
 if (!commit) {
   console.log("\nPreview only. Add --commit to save.");
   process.exit(0);
+}
+const missingReviews = rows.filter((row) => !gmaxReviewed[row.slug] || !gmaxNote.safeParse(gmaxReviewed[row.slug]).success);
+if (missingReviews.length) {
+  console.error("\nImport stopped: add a valid reviewed G-Max note for each new app before publishing:");
+  for (const row of missingReviews) console.error(`  ${row.slug}`);
+  console.error("See README.md#new-app-review. Nothing was saved.");
+  process.exit(1);
+}
+const missingScreenshots = rows.filter((row) => {
+  const screenshot = gmaxReviewed[row.slug].screenshot;
+  return screenshot && !existsSync(`public${screenshot.path}`);
+});
+if (missingScreenshots.length) {
+  console.error("\nImport stopped: these G-Max screenshot files are missing:");
+  for (const row of missingScreenshots) console.error(`  ${gmaxReviewed[row.slug].screenshot!.path}`);
+  console.error("Nothing was saved.");
+  process.exit(1);
 }
 if (rows.length) {
   const { error } = await supabase.from("launches").insert(rows);

@@ -89,7 +89,34 @@ The footer collects addresses from visitors who want occasional notes about spot
 
 Before sending anything later, add email ownership confirmation and an unsubscribe link. The current `pending` rows are unverified signups.
 
-**Approving submissions:** Use the manual G-Max approval command below to publish the app and its reviewed notes together. The submitter’s details are in `launch_submissions`.
+**Adding or approving any app:** Complete the review in [New app review](#new-app-review) first. This includes
+owner-found apps, bulk imports and maker submissions. The submitter’s details are in `launch_submissions`.
+
+## New app review
+
+Review each app before publishing it, regardless of which command or admin page will save the listing:
+
+1. Open the official site and check the app's identity, working website and action links, current availability,
+   type and city against first-party sources. Distinguish a live product from a beta or waitlist. Use only
+   claims the sources support.
+2. Write a separate G-Max note with a concise summary, source URLs and useful official links. Verify each link's
+   destination. Keep the listing itself to its logo, name, one-liner, type, city and link.
+3. Inspect the app, public demo or homepage for a representative screenshot. Use submitted media for a maker
+   submission when suitable; otherwise capture the public product or site. Record the screenshot source, alt
+   text and dimensions. If no suitable public image exists, record that reason in the completion report.
+4. Check the official site and its linked video and social channels for a **specific official product or demo
+   video**. Verify the video and link it when useful. Do not substitute a generic channel link or an unverified
+   third-party clip. If no suitable video is found, record that outcome in the completion report.
+5. Publish the listing and reviewed note using the appropriate path below. Check every public page for the note,
+   screenshot and working links before reporting the addition complete. When a code deploy is needed, follow
+   the deploy rule in `AGENTS.md`.
+
+`npm run seed -- ... --commit` and the admin import publish approved listing rows immediately; neither creates
+G-Max notes. Prepare and validate the checked-in note in `src/lib/gmax-reviewed.ts` and screenshot in
+`public/gmax/` **before** importing owner-found apps. Maker submissions use the reviewed database note path
+when the G-Max migrations are available. The import is only one step in the review and publishing process.
+The seed command refuses to publish a new row without a valid checked-in G-Max note. Media and video checks
+still need the manual review above.
 
 ## Adding launches in bulk
 
@@ -199,7 +226,8 @@ npm run approve -- app-slug /tmp/reviewed-notes.json --screenshot /tmp/app-previ
 For an attached image, include a `screenshot` object with `alt` and `source` (`{ label, url }`).
 The command converts the image to WebP and records its storage path and dimensions.
 The command uploads the asset before publishing and saves the notes and approval in one transaction.
-Use a file containing JSON `null` when review finds no new details worth adding.
+For legacy apps already listed, a file containing JSON `null` can record that review found no new details.
+For a new app, complete the review above before approval.
 
 For approved apps without reviewed notes, the research worker remains an on-demand tool. It requires
 `OPENAI_API_KEY` for web research. Run it manually in batches of up to 20.
