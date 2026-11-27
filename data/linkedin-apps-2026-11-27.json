@@ -1,0 +1,46 @@
+[
+  {
+    "slug": "sirius-skills",
+    "name": "Sirius Skills",
+    "tagline": "Mobile-first data analytics, business analytics and AI training for learners in Ghana.",
+    "url": "https://siriusskills.co/",
+    "type": "Edtech",
+    "logo_url": "https://kkwrrakcsebrwronsydh.supabase.co/storage/v1/object/public/ghanamaxxing-media/logos/sirius-skills.webp"
+  },
+  {
+    "slug": "drugnet",
+    "name": "DrugNet",
+    "tagline": "Order medication online in Ghana with pharmacist support and home delivery.",
+    "url": "https://www.drugnet.com.gh/",
+    "type": "Health tech",
+    "city": "Spintex",
+    "logo_url": "https://kkwrrakcsebrwronsydh.supabase.co/storage/v1/object/public/ghanamaxxing-media/logos/drugnet.webp"
+  },
+  {
+    "slug": "plastickonnect",
+    "name": "PlasticKonnect",
+    "tagline": "Join the waitlist for plastic pickups and recycling rewards, starting at the University of Ghana.",
+    "url": "https://www.plastickonnect.com/",
+    "type": "Other",
+    "city": "Accra",
+    "logo_url": "https://kkwrrakcsebrwronsydh.supabase.co/storage/v1/object/public/ghanamaxxing-media/logos/plastickonnect.webp"
+  },
+  {
+    "slug": "autopadi",
+    "name": "AutoPadi",
+    "tagline": "Find verified mechanics, request roadside help and track your car’s repairs.",
+    "url": "https://www.autopadi.com/",
+    "type": "Other",
+    "city": "Accra",
+    "logo_url": "https://kkwrrakcsebrwronsydh.supabase.co/storage/v1/object/public/ghanamaxxing-media/logos/autopadi.webp"
+  },
+  {
+    "slug": "swiftway-shippers",
+    "name": "Swiftway Shippers",
+    "tagline": "Get freight quotes, book shipments and track cargo through one digital platform.",
+    "url": "https://swiftwayshippers.com/",
+    "type": "Logistics",
+    "city": "Accra",
+    "logo_url": "https://kkwrrakcsebrwronsydh.supabase.co/storage/v1/object/public/ghanamaxxing-media/logos/swiftway-shippers.webp"
+  }
+]
