@@ -47,6 +47,16 @@ export const DIRECTORY: DirectorySection[] = [
     intro: "Meet other makers, learn from their work and find local gatherings.",
     entries: [
       {
+        name: "Westerwelle Startup Haus Accra", description: "A Labone coworking space and founder community with events, programmes and connections across Africa.",
+        url: "https://westerwelle-foundation.com/locations/wsh-accra/", location: "Labone, Accra",
+        media: { logo: "/communities/westerwelle-accra-logo.webp", screenshot: "/communities/westerwelle-accra-site.webp" },
+      },
+      {
+        name: "Venture Nest", description: "An Osu workspace and founder community with practical programmes, events and ecosystem connections.",
+        url: "https://venturenest.space/", location: "Osu, Accra",
+        media: { logo: "/communities/venture-nest-logo.webp", screenshot: "/communities/venture-nest-site.webp" },
+      },
+      {
         name: "Impact Hub Accra", description: "An Accra community and programmes for entrepreneurs working on social change.",
         url: "https://accra.impacthub.net/", location: "Accra",
         media: { logo: "/communities/impact-hub-accra-logo.webp", screenshot: "/communities/impact-hub-accra-site.webp" },
@@ -60,11 +70,6 @@ export const DIRECTORY: DirectorySection[] = [
         name: "StartUpGh", description: "A Ghanaian startup ecosystem organisation sharing events, programmes and opportunities.",
         url: "https://startupgh.org/", location: "Ghana",
         media: { logo: "/communities/startupgh-logo.webp", screenshot: "/communities/startupgh-site.webp" },
-      },
-      {
-        name: "Venture Nest", description: "An Osu workspace and founder community with practical programmes, events and ecosystem connections.",
-        url: "https://venturenest.space/", location: "Osu, Accra",
-        media: { logo: "/communities/venture-nest-logo.webp", screenshot: "/communities/venture-nest-site.webp" },
       },
     ],
   },
