@@ -30,6 +30,7 @@ export type DirectoryEntry = {
   description: string;
   url: string;
   location: string;
+  media?: { logo: string; screenshot: string };
 };
 
 export type DirectorySection = {
@@ -45,10 +46,26 @@ export const DIRECTORY: DirectorySection[] = [
     title: "Communities",
     intro: "Meet other makers, learn from their work and find local gatherings.",
     entries: [
-      { name: "Impact Hub Accra", description: "An Accra community and programmes for entrepreneurs working on social change.", url: "https://accra.impacthub.net/", location: "Accra" },
-      { name: "Startup Grind Accra", description: "The Accra chapter of a founder community, with gatherings listed on its own site.", url: "https://www.startupgrind.com/Accra/", location: "Accra" },
-      { name: "StartUpGh", description: "A Ghanaian startup ecosystem organisation sharing events, programmes and opportunities.", url: "https://startupgh.org/", location: "Ghana" },
-      { name: "Venture Nest", description: "An Osu workspace and founder community with practical programmes, events and ecosystem connections.", url: "https://venturenest.space/", location: "Osu, Accra" },
+      {
+        name: "Impact Hub Accra", description: "An Accra community and programmes for entrepreneurs working on social change.",
+        url: "https://accra.impacthub.net/", location: "Accra",
+        media: { logo: "/communities/impact-hub-accra-logo.webp", screenshot: "/communities/impact-hub-accra-site.webp" },
+      },
+      {
+        name: "Startup Grind Accra", description: "The Accra chapter of a founder community, with gatherings listed on its own site.",
+        url: "https://www.startupgrind.com/Accra/", location: "Accra",
+        media: { logo: "/communities/startup-grind-accra-logo.webp", screenshot: "/communities/startup-grind-accra-site.webp" },
+      },
+      {
+        name: "StartUpGh", description: "A Ghanaian startup ecosystem organisation sharing events, programmes and opportunities.",
+        url: "https://startupgh.org/", location: "Ghana",
+        media: { logo: "/communities/startupgh-logo.webp", screenshot: "/communities/startupgh-site.webp" },
+      },
+      {
+        name: "Venture Nest", description: "An Osu workspace and founder community with practical programmes, events and ecosystem connections.",
+        url: "https://venturenest.space/", location: "Osu, Accra",
+        media: { logo: "/communities/venture-nest-logo.webp", screenshot: "/communities/venture-nest-site.webp" },
+      },
     ],
   },
   {

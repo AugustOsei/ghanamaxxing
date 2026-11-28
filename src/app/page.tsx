@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AppRingHero, type RingApp } from "@/components/apps-ring/app-ring-hero";
 import { CategoryGrid } from "@/components/home/category-grid";
+import { CommunityPreview } from "@/components/home/community-preview";
 import { JsonLd } from "@/components/json-ld";
 import { RankingsPreview, type BrowseApp } from "@/components/home/rankings-preview";
 import { SpotlightBanner } from "@/components/home/spotlight-card";
@@ -10,6 +11,7 @@ import { dailyShuffle, spotlightOfTheWeek, weekStart } from "@/lib/boards";
 import { getApprovedLaunches } from "@/lib/launches";
 import { FEATURED_LAUNCHES } from "@/config/featured-launches";
 import { BOARDS } from "@/config/rankings";
+import { DIRECTORY } from "@/config/resources";
 import { getGmaxNotes } from "@/lib/gmax-notes";
 import { SITE } from "@/config/site";
 
@@ -100,11 +102,12 @@ export default async function HomePage() {
         <RankingsPreview apps={apps} size={BOARDS.previewSize} featuredType={BOARDS.featuredType} />
       </section>
 
-      {/* The one change of surface on the page: a sunken band with the Adinkra wall, so the categories read as a
-          pause after the rows of cards instead of one more row. */}
+      {/* A sunken band with the Adinkra wall lets categories read as a pause after the app cards. */}
       <div className="gm-well mt-20 sm:mt-28">
         <CategoryGrid launches={launches} />
       </div>
+
+      <CommunityPreview communities={DIRECTORY.find((section) => section.id === "communities")?.entries.slice(0, 4) ?? []} />
 
       <section id="map" aria-label="Map of apps and startups" className="mt-24 scroll-mt-14">
         <LaunchMap launches={launches} className="h-[80svh] min-h-[480px]" />
