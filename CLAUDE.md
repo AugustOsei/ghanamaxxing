@@ -35,6 +35,7 @@ made. Built by Augustine Osei (August Engine) in one night, launched on X/Linked
 - Buttons: `.btn` (glossy black bubble) and `.btn-quiet` (outline), in `globals.css`.
 - One page background (graphite). Sections are separated by space, not alternating shades; the home page has one
   sunken band (`.gm-well`, Explore by category) with the Adinkra symbols pressed into it. Keep it to one per page.
+  The owner added one more band: "Recent news" (`.gm-news`, deep green), which only shows when there is news.
 - Colour comes from content: each launch type has a ring colour (`src/config/launch-types.ts`).
 - Mobile first: most visitors are on phones on Ghanaian mobile data. Keep pages light.
 

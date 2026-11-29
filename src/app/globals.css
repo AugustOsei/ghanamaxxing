@@ -772,3 +772,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .gm-renamed, .gm-renamed-old, .gm-renamed-new { transition: none; }
 }
+
+/* "Recent news" on the home page: a deep green band, apart from the graphite above and below. */
+.gm-news { margin-bottom: 5rem; padding-block: 3.5rem 4rem; background: #101b15; border-block: 1px solid rgb(74 222 128 / 0.16); }
+@media (min-width: 640px) { .gm-news { margin-bottom: 7rem; padding-block: 4.5rem 5rem; } }

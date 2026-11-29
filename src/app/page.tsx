@@ -13,6 +13,8 @@ import { FEATURED_LAUNCHES } from "@/config/featured-launches";
 import { BOARDS } from "@/config/rankings";
 import { DIRECTORY } from "@/config/resources";
 import { getGmaxNotes } from "@/lib/gmax-notes";
+import { homeNews } from "@/lib/home-news";
+import { RecentInfo } from "@/components/home/recent-info";
 import { SITE } from "@/config/site";
 
 export const revalidate = 60;
@@ -26,6 +28,7 @@ export default async function HomePage() {
   const spotlight = spotlightOfTheWeek(launches);
   const notes = await getGmaxNotes(launches);
   const week = weekStart();
+  const news = homeNews(launches);
   const listedTime = (launch: (typeof launches)[number]) => Date.parse(launch.listed_at ?? launch.created_at);
   const addedThisWeek = launches.filter((launch) => listedTime(launch) >= Date.parse(week)).length;
 
@@ -96,6 +99,8 @@ export default async function HomePage() {
         </div>
       </section>
       </div>
+
+      <RecentInfo items={news} />
 
       <section id="discover" aria-label="Spotlight of the week and browse" className="mx-auto max-w-6xl scroll-mt-28 space-y-16 px-4 sm:space-y-20">
         {spotlight && <SpotlightBanner launch={spotlight} note={notes.get(spotlight.id)} />}
