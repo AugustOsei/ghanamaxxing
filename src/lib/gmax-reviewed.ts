@@ -1695,20 +1695,20 @@ export const gmaxReviewed: Record<string, GmaxNote> = {
     "links": []
   },
   "seesail": {
-    "summary": "SeeSail’s site says it has joined Shopaza. The announcement says existing merchants can continue using the same store, wallet and login and provides a link back to the dashboard.",
+    "summary": "Seesail is now part of Shopaza, an online store builder for listing products, taking payments and sharing one store link. Seesail’s site says existing merchants keep the same store, wallet and login.",
     "sources": [
       {
-        "label": "SeeSail",
+        "label": "Shopaza, formerly SeeSail",
         "url": "https://getseesail.com/"
       }
     ],
     "screenshot": {
-      "path": "/gmax/seesail.webp",
+      "path": "/gmax/seesail-shopaza.webp",
       "width": 960,
-      "height": 651,
-      "alt": "SeeSail’s homepage displays its transition announcement.",
+      "height": 920,
+      "alt": "Shopaza’s homepage, marked formerly Seesail, invites sellers to build the next big global brand.",
       "source": {
-        "label": "Screenshot from SeeSail",
+        "label": "Screenshot of Shopaza’s homepage",
         "url": "https://getseesail.com/"
       }
     },

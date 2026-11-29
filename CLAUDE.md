@@ -30,7 +30,7 @@ made. Built by Augustine Osei (August Engine) in one night, launched on X/Linked
   public domain or CC0 only, and don't redraw or add one without checking it with someone who knows them). Satin on purpose: full gloss looked like inflatable vinyl, and matte clay lost the charm. Letters come
   from `scripts/hero/satin_letters.py`, then the icons and share card from `scripts/hero/brand_images.py`. No cream or
   yellow elsewhere in the UI (beyond the word, its G logo and icons, gold appears only in the Ayekoo button's filled
-  state).
+  state and the star balloon on a listing's "Recent update" box (`src/config/updates.ts`, `scripts/hero/satin_star.py`)).
 - Fonts: Fredoka (display, rounded) and Figtree (body). Sentence case; no all-caps labels.
 - Buttons: `.btn` (glossy black bubble) and `.btn-quiet` (outline), in `globals.css`.
 - One page background (graphite). Sections are separated by space, not alternating shades; the home page has one

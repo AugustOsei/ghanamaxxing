@@ -734,3 +734,41 @@ body {
   mask-composite: intersect;
 }
 @media (min-width: 640px) { .gm-well { padding-block: 6rem 6.5rem; } .gm-well::after { -webkit-mask-size: 460px auto, 100% 100%; mask-size: 460px auto, 100% 100%; } }
+
+/* "Recent update" on a listing: a green-edged card with a gold star balloon bobbing over its corner. */
+.gm-update {
+  background: radial-gradient(70% 90% at 100% 0%, rgb(12 128 78 / 0.28), transparent 70%), var(--color-surface);
+  border: 1.5px solid rgb(74 222 128 / 0.35);
+}
+.gm-float {
+  filter: drop-shadow(0 14px 16px rgb(0 0 0 / 0.45));
+  animation: gm-float 4s ease-in-out infinite;
+}
+@keyframes gm-float {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-9px) rotate(5deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gm-float { animation: none; }
+}
+
+/* A renamed app's two logos (80px each): stacked with a sliver of the old one showing, side by side when opened. */
+.gm-renamed { width: 98px; transition: width 0.45s ease; }
+.gm-renamed-old { filter: grayscale(1) brightness(0.75); transition: filter 0.45s ease; }
+.gm-renamed-new {
+  transform: translateX(18px);
+  box-shadow: -8px 0 18px rgb(0 0 0 / 0.5);
+  transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.5, 1), box-shadow 0.45s ease;
+}
+.gm-renamed[aria-pressed="true"] { width: 172px; }
+.gm-renamed[aria-pressed="true"] .gm-renamed-new { transform: translateX(92px); box-shadow: none; }
+@media (max-width: 639px) {
+  .gm-renamed { zoom: 0.8; } /* leaves room for the name beside them on phones */
+}
+@media (hover: hover) {
+  .gm-renamed:hover { width: 172px; }
+  .gm-renamed:hover .gm-renamed-new { transform: translateX(92px); box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gm-renamed, .gm-renamed-old, .gm-renamed-new { transition: none; }
+}

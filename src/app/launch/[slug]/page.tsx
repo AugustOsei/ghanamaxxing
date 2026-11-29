@@ -6,12 +6,15 @@ import { JsonLd } from "@/components/json-ld";
 import { GmaxNotes } from "@/components/gmax-notes";
 import { getGmaxNote } from "@/lib/gmax-notes";
 import { LaunchLogo } from "@/components/launch-logo";
+import { RecentUpdate } from "@/components/recent-update";
+import { RenamedLogo } from "@/components/renamed-logo";
 import { SourceLabel } from "@/components/source-label";
 import { AyekooButton } from "@/components/ayekoo-button";
 import { collectionForType } from "@/config/collections";
 import { FEATURED_LAUNCHES } from "@/config/featured-launches";
 import { getLaunchType } from "@/config/launch-types";
 import { SITE } from "@/config/site";
+import { LAUNCH_UPDATES } from "@/config/updates";
 import { isOptimizable } from "@/lib/format";
 import { getApprovedLaunches, getLaunchBySlug } from "@/lib/launches";
 import type { MakerSocials } from "@/lib/types";
@@ -53,7 +56,15 @@ export default async function LaunchPage({ params }: Props) {
     .filter((l) => l.id !== launch.id)
     .map(({ slug, name, logo_url, type }) => ({ slug, name, logo_url, type }));
 
+  const update = LAUNCH_UPDATES[launch.slug];
   const type = getLaunchType(launch.type);
+  const renamed = update?.newName && update.newLogo ? { newName: update.newName, newLogo: update.newLogo } : null;
+  const typeAndCity = (
+    <>
+      <span style={{ color: type.color }}>{type.label}</span>
+      {launch.city && <span className="text-muted"> in {launch.city}</span>}
+    </>
+  );
   const collection = collectionForType(launch.type);
   const moreHref = collection ? `/${collection.slug}` : `/launches?type=${type.value}`;
   const imageUrl = launch.image_url ?? feature?.imageUrl;
@@ -97,24 +108,49 @@ export default async function LaunchPage({ params }: Props) {
           More in {type.label}
         </Link>
 
-        <header className="mt-8 flex flex-col items-start gap-6 sm:flex-row sm:items-center">
-          <LaunchLogo name={launch.name} logoUrl={launch.logo_url} type={launch.type} size={112} priority />
-          <div className="min-w-0">
-            <h1 className="font-display text-5xl leading-[0.95] font-bold tracking-tight break-words sm:text-6xl">{launch.name}</h1>
-            <p className="mt-3 text-xl text-chalk/85 text-pretty">{launch.tagline}</p>
-            <p className="mt-3 text-sm">
-              <span style={{ color: type.color }}>{type.label}</span>
-              {launch.city && <span className="text-muted"> in {launch.city}</span>}
-            </p>
-          </div>
-        </header>
+        {renamed ? (
+          // A renamed app: both logos, both names and the one-liner share a row, with type and city underneath.
+          <header className="mt-8">
+            <div className="flex items-center gap-3 sm:gap-5">
+              <RenamedLogo
+                oldName={launch.name}
+                newName={renamed.newName}
+                oldLogo={<LaunchLogo name={launch.name} logoUrl={launch.logo_url} type={launch.type} size={80} priority />}
+                newLogo={<LaunchLogo name={renamed.newName} logoUrl={renamed.newLogo} type={launch.type} size={80} priority />}
+              />
+              <div className="min-w-0">
+                <h1
+                  aria-label={`${renamed.newName}, formerly ${launch.name}`}
+                  className="font-display text-2xl leading-none font-bold tracking-tight break-words sm:text-4xl md:text-5xl"
+                >
+                  {/* The old name stays, dimmed, before the new one. */}
+                  <span className="text-muted">{launch.name} → </span>
+                  {renamed.newName}
+                </h1>
+                <p className="mt-2 text-base text-chalk/85 text-pretty sm:text-lg">{launch.tagline}</p>
+              </div>
+            </div>
+            <p className="mt-4 text-sm">{typeAndCity}</p>
+          </header>
+        ) : (
+          <header className="mt-8 flex flex-col items-start gap-6 sm:flex-row sm:items-center">
+            <LaunchLogo name={launch.name} logoUrl={launch.logo_url} type={launch.type} size={112} priority />
+            <div className="min-w-0">
+              <h1 className="font-display text-5xl leading-[0.95] font-bold tracking-tight break-words sm:text-6xl">{launch.name}</h1>
+              <p className="mt-3 text-xl text-chalk/85 text-pretty">{launch.tagline}</p>
+              <p className="mt-3 text-sm">{typeAndCity}</p>
+            </div>
+          </header>
+        )}
 
         <div className="mt-8 flex flex-wrap items-start gap-3">
           <a href={launch.url} target="_blank" rel="noopener" className="btn !px-6 !py-3 text-lg">
-            Visit {launch.name}
+            Visit {update?.newName ?? launch.name}
           </a>
           <AyekooButton launchId={launch.id} initialCount={launch.ayekoo_count} name={launch.name} slug={launch.slug} others={others} />
         </div>
+
+        {update && <RecentUpdate update={update} />}
 
         {imageUrl && (
           <figure className="mt-10">
