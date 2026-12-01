@@ -904,7 +904,13 @@ export const gmaxReviewed: Record<string, GmaxNote> = {
         "url": "https://akofena.reluspatial.com/welcome/"
       }
     },
-    "links": []
+    "links": [
+      {
+        "kind": "video",
+        "label": "Akofena launch trailer",
+        "url": "https://akofena.reluspatial.com/welcome/media/trailer-16x9.mp4"
+      }
+    ]
   },
   "asoriba": {
     "summary": "Asoriba combines a web dashboard for church administrators with a mobile app for members. Leaders can manage members, events and branches, then send notifications or share devotionals with their congregation.",
