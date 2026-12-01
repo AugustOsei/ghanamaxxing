@@ -8,11 +8,13 @@ import type { Launch } from "@/lib/types";
 const DESCRIPTIONS: Record<LaunchType, string> = {
   ai: "Language and intelligence",
   fintech: "Money and payments",
+  commerce: "Shopping and selling",
   games: "Games to play",
   edtech: "Tools for learning",
   healthtech: "Care and research",
   agritech: "Farming and food",
   logistics: "Delivery and fulfilment",
+  business: "Tools for running a business",
   creative: "Tools for making",
   other: "More to discover",
 };

@@ -36,6 +36,17 @@ export function TypeFilter({ active, basePath, params = {}, counts, total }: {
     };
   }, [active, counts, total, updateScrollPosition]);
 
+  useEffect(() => {
+    if (!active) return;
+    const nav = scroller.current;
+    const selected = nav?.querySelector<HTMLAnchorElement>('a[aria-current="page"]');
+    if (!nav || !selected) return;
+    const navRect = nav.getBoundingClientRect();
+    const selectedRect = selected.getBoundingClientRect();
+    nav.scrollLeft += (selectedRect.left + selectedRect.right - navRect.left - navRect.right) / 2;
+    updateScrollPosition();
+  }, [active, updateScrollPosition]);
+
   const scrollCategories = (direction: -1 | 1) => {
     const nav = scroller.current;
     if (nav) nav.scrollBy({ left: direction * nav.clientWidth * 0.7, behavior: "smooth" });

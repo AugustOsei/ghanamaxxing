@@ -67,6 +67,11 @@ Migrations are run **by hand in the Supabase SQL Editor**, in order:
 7. `supabase/migrations/20261101000008_maker_emails.sql`: optional maker email preferences
 8. `supabase/migrations/20261102000009_healthtech.sql`: Ayekoo email preference fields and moves existing apps
    from Other into Health tech, Agritech and Logistics
+9. `supabase/migrations/20261126000010_gmax_notes.sql`: reviewed G-Max notes
+10. `supabase/migrations/20261126000011_submission_media.sql`: private submitted screenshots and video links
+11. `supabase/migrations/20261126000012_launch_listed_at.sql`: first approval date for Recently added
+12. `supabase/migrations/20261201000013_reclassify_categories.sql`: moves reviewed apps from Other into
+    Commerce, Business tools and Fintech
 
 `ghanamaxxing` must be listed in **Project Settings → Data API → Exposed schemas**, or the site can't reach it.
 

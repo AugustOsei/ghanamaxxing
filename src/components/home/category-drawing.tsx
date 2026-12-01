@@ -25,6 +25,14 @@ export function CategoryDrawing({ type, className = "pointer-events-none absolut
         <path d="m81 46 6 6 10-12" stroke="#1f3429" />
       </>;
       break;
+    case "commerce":
+      drawing = <>
+        <path d="M24 27h72l9 24H15Z" fill="currentColor" />
+        <path d="M24 51v46h72V51" fill="currentColor" />
+        <path d="M15 51c0 8 9 12 16 7 6 6 14 6 20 0 6 6 14 6 20 0 6 6 14 6 20 0 7 5 16 1 16-7" stroke="#503326" />
+        <path d="M35 74h20v23H35ZM68 73h17v13H68Z" fill="#503326" />
+      </>;
+      break;
     case "games":
       drawing = <>
         <path d="M31 42h56c11 0 18 7 21 18l6 21c3 10-7 19-17 15L83 87H35l-14 9C11 100 1 91 4 81l6-21c3-11 10-18 21-18Z" fill="currentColor" />
@@ -65,6 +73,14 @@ export function CategoryDrawing({ type, className = "pointer-events-none absolut
         <circle cx="32" cy="91" r="10" fill="#283744" />
         <circle cx="83" cy="91" r="10" fill="#283744" />
         <path d="M18 36h24M9 27h20" />
+      </>;
+      break;
+    case "business":
+      drawing = <>
+        <rect x="13" y="23" width="94" height="75" rx="12" fill="currentColor" />
+        <path d="M13 44h94M28 34h1M40 34h1M52 34h1" stroke="#30375d" />
+        <path d="M29 81V65h12v16M49 81V56h12v25M69 81V68h12v13" stroke="#30375d" strokeWidth="6" />
+        <path d="M24 89h70" stroke="#30375d" />
       </>;
       break;
     case "creative":

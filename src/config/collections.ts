@@ -46,6 +46,13 @@ export const COLLECTIONS: Collection[] = [
     type: "fintech",
   },
   {
+    slug: "commerce-apps-in-ghana",
+    title: "Commerce apps in Ghana",
+    description: "Apps from Ghana for shopping, selling, booking and finding goods and services.",
+    intro: "Apps from Ghana that help people shop, sell, book experiences and find goods and services.",
+    type: "commerce",
+  },
+  {
     slug: "edtech-startups-in-ghana",
     title: "Edtech startups in Ghana",
     description: "Edtech in Ghana: BECE and WASSCE exam prep, coding lessons, school tools and learning for every age.",
@@ -72,6 +79,13 @@ export const COLLECTIONS: Collection[] = [
     description: "Logistics apps and startups from Ghana for deliveries, warehousing and order fulfilment.",
     intro: "Apps and startups from Ghana helping people and businesses send parcels, manage deliveries and fulfil orders.",
     type: "logistics",
+  },
+  {
+    slug: "business-tools-in-ghana",
+    title: "Business tools from Ghana",
+    description: "Tools from Ghana for managing sales, bookings, customer messages and day-to-day work.",
+    intro: "Tools from Ghana that help businesses manage sales, stock, bookings, customer messages and everyday work.",
+    type: "business",
   },
   {
     slug: "startups-in-accra",

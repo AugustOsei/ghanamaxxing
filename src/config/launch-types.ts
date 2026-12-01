@@ -3,11 +3,13 @@
 export const LAUNCH_TYPES = [
   { value: "ai", label: "AI", color: "#A78BFA" },
   { value: "fintech", label: "Fintech", color: "#34D399" },
+  { value: "commerce", label: "Commerce", color: "#FB923C" },
   { value: "games", label: "Games", color: "#F87171" },
   { value: "edtech", label: "Edtech", color: "#60A5FA" },
   { value: "healthtech", label: "Health tech", color: "#22D3EE" },
   { value: "agritech", label: "Agritech", color: "#86EFAC" },
   { value: "logistics", label: "Logistics", color: "#7DD3FC" },
+  { value: "business", label: "Business tools", color: "#A5B4FC" },
   { value: "creative", label: "Creative", color: "#F472B6" },
   { value: "other", label: "Other", color: "#A1A1AA" },
 ] as const;

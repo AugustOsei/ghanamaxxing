@@ -17,6 +17,28 @@ const LEGACY_TYPE_BY_SLUG: Record<string, LaunchType> = {
   "shaq-express": "logistics",
   "swoove": "logistics",
   "vdl-fulfilment": "logistics",
+  // Keep the public categories accurate until the matching SQL migration is run.
+  "quicksedis": "fintech",
+  "jetstream": "fintech",
+  "adeton": "commerce",
+  "events-in-ghana": "commerce",
+  "for-you-commerce": "commerce",
+  "gaderin": "commerce",
+  "gyima": "commerce",
+  "konzoom": "commerce",
+  "meqasa": "commerce",
+  "tendo": "commerce",
+  "tonaton": "commerce",
+  "drivedesk": "business",
+  "kioskmate": "business",
+  "kudobuzz": "business",
+  "nakroteck": "business",
+  "nalo-solutions": "business",
+  "payperlez-biz": "business",
+  "prenota": "business",
+  "storekeepa": "business",
+  "syntrastore": "business",
+  "zend": "business",
 };
 
 export function withLegacyType<T extends { slug: string; type: LaunchType }>(launch: T): T {
