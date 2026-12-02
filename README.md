@@ -20,7 +20,7 @@ MapLibre + OpenFreeMap · Vercel
 - **Ayekoo** ("well done" in Twi): a one-tap cheer. No sign-in. Fills with gold, bursts into confetti, then offers
   share buttons and three more launches to cheer. Counts show only on a launch's own page and are never used to sort.
 - **Spotlight of the week:** a random weekly pick (or a pinned one), on the home page. A pin lasts one week
-  (`SPOTLIGHT.pinned` in `src/config/rankings.ts`); Accra Crazy Trotro is pinned for the week of 23 Nov 2026. Four Corners retains its richer page and featured home-card details for future spotlights.
+  (`SPOTLIGHT.pinned` in `src/config/rankings.ts`); Akofena is pinned for the week of 30 Nov 2026. Four Corners retains its richer page and featured home-card details for future spotlights.
 - **Map** (`/map` and on the home page): dark map with neon-ringed logo pins, clustering when zoomed out,
   type filter chips, and a fly-in to Accra.
 - **Add yours** (`/submit`): no-account form; submissions are saved as `pending` for review.
