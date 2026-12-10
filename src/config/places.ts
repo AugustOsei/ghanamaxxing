@@ -11,6 +11,7 @@ const RAW: Record<string, { lat: number; lng: number; label: string; radiusKm?: 
   nima: { label: "Nima, Accra", lat: 5.5845, lng: -0.1985 },
   osu: { label: "Osu, Accra", lat: 5.556, lng: -0.182 },
   "east legon": { label: "East Legon, Accra", lat: 5.6355, lng: -0.161 },
+  la: { label: "La, Accra", lat: 5.5605, lng: -0.1605 },
   "airport residential": { label: "Airport Residential, Accra", lat: 5.605, lng: -0.176 },
   airport: { label: "Airport, Accra", lat: 5.605, lng: -0.176 },
   cantonments: { label: "Cantonments, Accra", lat: 5.58, lng: -0.17 },

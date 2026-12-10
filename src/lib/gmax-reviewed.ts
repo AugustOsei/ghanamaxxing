@@ -2764,4 +2764,43 @@ export const gmaxReviewed: Record<string, GmaxNote> = {
       { kind: "try", label: "Get Konzoom on the App Store", url: "https://apps.apple.com/gh/app/konzoom/id6450846454" },
     ],
   },
+  sellarpro: {
+    summary: "SellarPro is sales, inventory and accounting software for shops and businesses in Ghana. You can ring up sales on a point-of-sale screen, track stock across branches and warehouses, and give staff admin or cashier roles. It keeps selling when the internet drops and syncs once you’re back online, and it takes cash, Mobile Money and card. There’s an Android app for checking sales and stock from your phone, and yearly plans are priced in cedis.",
+    sources: [
+      { label: "SellarPro", url: "https://sellarpro.com/" },
+      { label: "SellarPro mobile app", url: "https://sellarpro.com/mobile-app" },
+      { label: "SellarPro on Google Play", url: "https://play.google.com/store/apps/details?id=com.sellarpro" },
+    ],
+    screenshot: {
+      path: "/gmax/sellarpro.webp",
+      width: 960,
+      height: 947,
+      alt: "SellarPro’s homepage introduces its sales, inventory and accounting platform and its yearly plans in cedis.",
+      source: { label: "Screenshot of SellarPro’s homepage", url: "https://sellarpro.com/" },
+    },
+    links: [
+      { kind: "try", label: "Start with SellarPro", url: "https://account.sellarpro.com/register" },
+      { kind: "try", label: "Get SellarPro on Google Play", url: "https://play.google.com/store/apps/details?id=com.sellarpro" },
+      { kind: "try", label: "See SellarPro’s plans", url: "https://sellarpro.com/pricing" },
+    ],
+  },
+  acestrack: {
+    summary: "AcesTrack fits GPS trackers to personal cars, okadas and business fleets in Ghana, and you follow each vehicle’s location, trips and alerts from your phone. Fleets can add fuel monitoring and dashcams. Booking is free and you pay once the tracker is installed and working, from GH₵999 with the first year included. The team started in Accra in 2020 and supports customers in English and Twi.",
+    sources: [
+      { label: "AcesTrack", url: "https://acestrack.com/" },
+      { label: "About AcesTrack", url: "https://acestrack.com/about" },
+      { label: "AcesTrack pricing", url: "https://acestrack.com/pricing" },
+    ],
+    screenshot: {
+      path: "/gmax/acestrack.webp",
+      width: 960,
+      height: 829,
+      alt: "AcesTrack’s homepage shows a phone tracking vans on a map, its tracker plans in cedis and its customers.",
+      source: { label: "Screenshot of AcesTrack’s homepage", url: "https://acestrack.com/" },
+    },
+    links: [
+      { kind: "try", label: "Book an installation", url: "https://acestrack.com/booking" },
+      { kind: "try", label: "Ask for a live demo", url: "https://acestrack.com/contact?subject=demo" },
+    ],
+  },
 };
