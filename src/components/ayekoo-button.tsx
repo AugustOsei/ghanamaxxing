@@ -20,7 +20,9 @@ export function AyekooButton({
   name,
   slug,
   others,
+  compact = false,
 }: {
+  compact?: boolean;
   launchId: string;
   initialCount: number;
   name: string;
@@ -136,11 +138,16 @@ export function AyekooButton({
           </span>
         </span>
       </button>
-      <p className="text-sm text-muted" aria-live="polite">
-        {note ?? line}
-      </p>
+      {/* Compact (the home Spotlight): no count, since counts appear only on an app's own page. */}
+      {compact ? (
+        note && <p className="text-sm text-muted" aria-live="polite">{note}</p>
+      ) : (
+        <p className="text-sm text-muted" aria-live="polite">
+          {note ?? line}
+        </p>
+      )}
 
-      {celebrated && given && (
+      {!compact && celebrated && given && (
         <div className="gm-rise mt-4 w-full max-w-md rounded-[2rem] bg-coal p-5">
           <p className="font-display text-lg font-semibold">Tell the {name} team</p>
           <div className="mt-3 flex flex-wrap gap-2">

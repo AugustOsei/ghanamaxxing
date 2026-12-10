@@ -41,7 +41,26 @@ export type TechNews = {
   source: { label: string; url: string };
 };
 
-export const TECH_NEWS: TechNews[] = [];
+export const TECH_NEWS: TechNews[] = [
+  {
+    date: "2026-12-01",
+    headline: "Ghana’s pension-backed Ci Gaba joins a $60m startup fund",
+    summary: "Ci Gaba, a fund of funds backed largely by Ghanaian pension savings, is among the investors in LoftyInc Capital’s Alpha Fund. The fund closed at over $60m to help African startups get from seed to Series A.",
+    source: {
+      label: "Launchbase Africa",
+      url: "https://launchbaseafrica.com/2026/12/01/backed-by-european-dfis-and-ghanaian-pensions-loftyinc-closes-60m-fund-for-africas-late-seed-crunch/",
+    },
+  },
+  {
+    date: "2026-11-24",
+    headline: "A new startup hub opens in Accra",
+    summary: "The Westerwelle Foundation, a German non-profit, has opened its first West African hub, with workspace for up to 180 members, support programmes and links to investors in Africa and Europe. It takes no equity.",
+    source: {
+      label: "Graphic Online",
+      url: "https://www.graphic.com.gh/business/business-news/westerwelle-foundation-opens-startup-hub-in-accra-to-connect-ghanaian-entrepreneurs-globally.html",
+    },
+  },
+];
 
 const KEEP_DAYS = 60;
 

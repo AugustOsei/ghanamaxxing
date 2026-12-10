@@ -86,6 +86,63 @@ body {
   border-color: var(--color-muted);
 }
 
+/* Spotlight of the week (no glow behind it: it read as a smudge and made phones redraw the blur on every frame): a thick frame in the app type's colour with a slow light sweep, and a solid tab on
+   its top edge. Colour comes from the app (--spot), never gold, which is kept for Ayekoo. */
+.spotlight-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: -1px;
+  padding: 0.6rem 1.25rem 0.5rem;
+  border-radius: 1.1rem 1.1rem 0 0;
+  background: var(--spot);
+  color: #141414;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+@media (min-width: 640px) {
+  .spotlight-tab {
+    font-size: 1.45rem;
+    padding: 0.7rem 1.6rem 0.55rem;
+  }
+}
+.spotlight-tab-star {
+  display: inline-block;
+  animation: spotlight-twinkle 2.8s ease-in-out infinite;
+}
+.spotlight-frame {
+  padding: 4px;
+  border-radius: 0 2rem 2rem 2rem;
+  background: linear-gradient(115deg,
+      var(--spot) 0%, var(--spot) 38%,
+      color-mix(in srgb, var(--spot), white 60%) 50%,
+      var(--spot) 62%, color-mix(in srgb, var(--spot), black 25%) 100%);
+  background-size: 300% 100%;
+  animation: spotlight-sheen 7s ease-in-out infinite;
+}
+@media (min-width: 640px) {
+  .spotlight-frame {
+    padding: 5px;
+  }
+}
+@keyframes spotlight-sheen {
+  0% { background-position: 100% 0; }
+  55%, 100% { background-position: 0% 0; }
+}
+@keyframes spotlight-twinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.25) rotate(20deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-frame,
+  .spotlight-tab-star {
+    animation: none;
+  }
+}
+
 /* One restrained card tilt; the image and its label stay fixed within the card. */
 .spotlight-motion {
   transform: perspective(1100px) rotateX(var(--spot-tilt-x, 0deg)) rotateY(var(--spot-tilt-y, 0deg));
@@ -774,5 +831,5 @@ body {
 }
 
 /* "Recent news" on the home page: a deep green band, apart from the graphite above and below. */
-.gm-news { margin-bottom: 5rem; padding-block: 3.5rem 4rem; background: #101b15; border-block: 1px solid rgb(74 222 128 / 0.16); }
-@media (min-width: 640px) { .gm-news { margin-bottom: 7rem; padding-block: 4.5rem 5rem; } }
+.gm-news { margin-bottom: 5rem; padding-block: 2.5rem 3rem; background: #101b15; border-block: 1px solid rgb(74 222 128 / 0.16); }
+@media (min-width: 640px) { .gm-news { margin-bottom: 7rem; padding-block: 3.5rem 4rem; } }

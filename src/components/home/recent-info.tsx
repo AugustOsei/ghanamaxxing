@@ -1,52 +1,51 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { NewsItem } from "@/config/updates";
 
 export type HomeNews = NewsItem & { logos?: { old: string; new: string } };
 
-const action = "font-semibold text-chalk underline decoration-line underline-offset-4 hover:decoration-chalk";
+const dateLabel = (date: string) =>
+  new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
 
-// The lead story on the home page: a picture on the left, and the story centred against it. The section heading stays
-// small so the headline leads. There's no article to read; news about an app sends people to say ayekoo, and the
-// source sits on the app's page. Without a picture of its own, a rename shows the two real logos.
+// Recent news as a row of equal stories, newest first: date and source, headline, a short summary, one link.
+// No pictures here: one story with a picture beside others without looked lopsided, and we don't make stand-in art.
+// A story's picture still shows on its app's page. Columns on desktop with hairlines between; a list on phones.
 export function RecentInfo({ items }: { items: HomeNews[] }) {
   if (!items.length) return null;
+  const columns = items.length === 1 ? "" : items.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3";
+
   return (
-    // Its own full-width band, so it doesn't run on from the background around it.
     <div className="gm-news">
       <section aria-labelledby="recent-info" className="mx-auto max-w-6xl px-4">
-        <h2 id="recent-info" className="mb-5 font-display text-xl font-semibold text-muted">Recent news</h2>
-        <ul className="space-y-10">
+        <h2 id="recent-info" className="flex items-center gap-4 font-display text-xl font-semibold text-chalk">
+          Recent news
+          <span aria-hidden className="h-px flex-1 bg-green/20" />
+        </h2>
+
+        <ul className={`mt-2 grid divide-y divide-green/15 md:mt-8 md:divide-x md:divide-y-0 ${columns}`}>
           {items.map((item) => (
-            <li key={item.headline} className={`grid items-center gap-6 md:gap-12 ${item.image || item.logos ? "md:grid-cols-2" : ""}`}>
-              {item.image ? (
-                <figure>
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-2xl">
-                    <Image src={item.image.url} alt={item.image.alt} fill sizes="(max-width: 768px) 92vw, 540px" className="object-cover" />
-                  </div>
-                  <figcaption className="mt-2 text-xs text-muted">{item.image.credit}</figcaption>
-                </figure>
-              ) : item.logos && (
-                <div aria-hidden className="flex aspect-[2/1] items-center justify-center gap-[7%] rounded-2xl bg-coal ring-1 ring-chalk/10 md:aspect-[16/10]">
-                  <Image src={item.logos.old} alt="" width={128} height={128} className="h-auto w-[22%] max-w-32 rounded-full opacity-60 grayscale" />
-                  <span className="font-display text-3xl text-muted">→</span>
-                  <Image src={item.logos.new} alt="" width={160} height={160} className="h-auto w-[30%] max-w-40 rounded-full" />
-                </div>
-              )}
-              <div>
-                <h3 className="font-display text-3xl leading-[1.12] font-bold tracking-tight text-balance text-chalk sm:text-4xl">{item.headline}</h3>
-                <p className="mt-3 max-w-[52ch] text-lg leading-relaxed text-chalk/80 text-pretty">{item.summary}</p>
-                <p className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-2">
-                  <time dateTime={item.date} className="text-sm text-muted">
-                    {new Date(item.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}
-                  </time>
+            <li key={item.headline} className="py-6 md:px-8 md:py-0 md:first:pl-0 md:last:pr-0">
+              <article className="flex h-full flex-col">
+                <p className="text-sm text-muted">
+                  <time dateTime={item.date}>{dateLabel(item.date)}</time> · {item.source.label}
+                </p>
+                <h3 className="mt-2 font-display text-xl font-bold leading-snug tracking-tight text-balance text-chalk sm:text-2xl">
+                  {item.headline}
+                </h3>
+                <p className="mt-2 leading-relaxed text-chalk/70 text-pretty max-md:line-clamp-2">{item.summary}</p>
+                <p className="mt-auto pt-3 md:pt-4">
                   {item.slug ? (
-                    <Link href={`/launch/${item.slug}`} className={action}>Say ayekoo on their page</Link>
+                    <Link href={`/launch/${item.slug}`}
+                      className="font-semibold text-chalk underline decoration-green/40 underline-offset-4 hover:decoration-chalk">
+                      Say ayekoo on their page
+                    </Link>
                   ) : (
-                    <a href={item.source.url} target="_blank" rel="noopener noreferrer" className={action}>See the announcement</a>
+                    <a href={item.source.url} target="_blank" rel="noopener noreferrer"
+                      className="font-semibold text-chalk underline decoration-green/40 underline-offset-4 hover:decoration-chalk">
+                      Read on {item.source.label}<span aria-hidden className="ml-1 text-muted">↗</span>
+                    </a>
                   )}
                 </p>
-              </div>
+              </article>
             </li>
           ))}
         </ul>

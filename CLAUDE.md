@@ -66,6 +66,9 @@ made. Built by Augustine Osei (August Engine) in one night, launched on X/Linked
   is served from `public/maplibre/` (copied by `postinstall`) because bundling breaks MapLibre's worker URL.
 - `src/app/api/ayekoo/route.ts`: GET state / POST toggle, service role, cookie `gm_vk`, IP-hash limits.
 - `src/app/submit/actions.ts`: Add yours, inserts a `pending` launch plus a private `launch_submissions` row.
+- `src/components/home/spotlight-card.tsx`: Spotlight of the week. An app with official art in `src/config/spotlight-art.ts`
+  (a trailer frame or key art with none of its own buttons or headline, saved in `public/spotlight`) gets the wide card: name over the
+  art, "Spotlight · week of …", maker, trailer that loads only on tap, and a count-free Ayekoo (`compact`). Others keep the plain card.
 - `src/lib/boards.ts`: Newest, Shuffle, Spotlight of the week. `src/lib/launches.ts`: public reads.
 - `src/lib/supabase/*`: clients, all pinned to the `ghanamaxxing` schema (`DB_SCHEMA`); `service.ts` is server-only.
 - `src/components/footer-arch.tsx`: the footer's picture, the Independence Arch in dense ASCII on black (`scripts/hero/arch_ascii.py`, cut out of a CC BY photo credited in the footer) with clouds drifting above it. One colour, crisp silhouette, nothing stray, and the star is negative space. Earlier versions were rejected: photo grain and line art looked messy, and a white footer was too jarring on a dark site. Only runs near the screen.

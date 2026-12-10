@@ -103,7 +103,7 @@ export default async function HomePage() {
       <RecentInfo items={news} />
 
       <section id="discover" aria-label="Spotlight of the week and browse" className="mx-auto max-w-6xl scroll-mt-28 space-y-16 px-4 sm:space-y-20">
-        {spotlight && <SpotlightBanner launch={spotlight} note={notes.get(spotlight.id)} />}
+        {spotlight && <SpotlightBanner launch={spotlight} note={notes.get(spotlight.id)} week={week} />}
         <RankingsPreview apps={apps} size={BOARDS.previewSize} featuredType={BOARDS.featuredType} />
       </section>
 
