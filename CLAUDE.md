@@ -52,6 +52,28 @@ made. Built by Augustine Osei (August Engine) in one night, launched on X/Linked
   asking: tribute/fake notes, kente stripe borders, a green or flag-filled map, the word inside the map, cash
   bundles, POV hands, glossy flags, any looping or crossfaded flag video, sine-wave flags. `/lab/cedi` shows the
   band (`?theme=dark`, `?v=pair` for the unfinished girl-and-boy version with stand-in characters).
+- `src/components/holiday/floor-hero.tsx`: **the home hero from 15 Dec 2026 to 6 Jan 2027** (`src/config/holiday.ts`;
+  the page picks it by date and goes back to the app ring by itself; also at `/lab/holiday`, where `?now=2026-12-31T23:59:50Z`
+  previews midnight). A polished red-oxide floor in late harmattan sun, seen from above, with GHANAMAXXING set into it
+  in one serif (Libre Baskerville) and one colour, a deeper tone of the floor, like the reference August liked (one
+  font, one colour from the floor). Floor and word are one Blender render per layout (`scripts/holiday/plaza.py`, then
+  `finish.py`; about 20 KB each), which also writes where the countdown's floor panel lands in the image. The countdown
+  is live DOM laid into the floor with one `matrix3d` from those corners: a sentence that changes unit as midnight nears
+  ("21 days to 2027", "14 hours…", "39 minutes…", "5 seconds…") over a row of lamps, then "Happy new year" with 2027 in
+  the lamps and confetti in the flag colours at the moment itself. Rejected on the way, so don't bring back without
+  asking: the bubble letters on the floor, the Adinkra tile floor, white terrazzo chips (read as snow), two-colour type,
+  a bare row of numbers with no sentence. Eight walkers cross it (`src/components/holiday/walkers.tsx`,
+  `src/config/holiday-walkers.ts`): soft clay figures from one Higgsfield character sheet (Seedream), each animated with
+  Seedance 2.5 on a grey floor at this camera and sun, then cut by `scripts/holiday/walker_clip.py` into a walk-in-place
+  loop (seam crossfaded, shadow kept as soft black, ~30–90 KB WebM, HEVC .mov for Safari). The page moves them across
+  the floor at the clip's own speed, sized by the floor's depth, entering past one edge and leaving past the other in the
+  direction they face, never mirrored. Lanes are planned for the whole crossing: clear of the countdown (a diagonal
+  walker may cut across it for a few seconds), of the page fades, and of anyone they'd walk into; nobody appears twice
+  at once and the two Father Christmases never cross together. A player only shows a walker once its clip is playing.
+  Up to 4 at a time on phones, 5 on desktop, loaded after first paint, none with reduced motion or Data Saver. Each
+  clip's speed is fitted over its own stride (generated walks speed up and slow down), so feet stay planted. Drawn at about 1 m tall
+  against the lettering on purpose (life size looked like giants). Walkers face their direction of travel, so clips
+  are never mirrored (that would flip the shadow against the sun).
 - `src/components/apps-ring/app-ring-hero.tsx`: **the home hero since late Nov 2026** (also at `/lab/apps` for tuning). The cedi band's
   ring and flag, but the tiles are the listings (logo, type ring, name). Only 12 (phone) / 18 tiles exist; each picks
   up the next app in a per-day shuffle as it passes behind the flag, so the ring cycles through every listing and no

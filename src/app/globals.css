@@ -833,3 +833,48 @@ body {
 /* "Recent news" on the home page: a deep green band, apart from the graphite above and below. */
 .gm-news { margin-bottom: 5rem; padding-block: 2.5rem 3rem; background: #101b15; border-block: 1px solid rgb(74 222 128 / 0.16); }
 @media (min-width: 640px) { .gm-news { margin-bottom: 7rem; padding-block: 3.5rem 4rem; } }
+
+
+/* Holiday hero (src/components/holiday/floor-hero.tsx): a rendered floor with the live countdown laid into it. */
+.hh-hero { position: relative; overflow: hidden; background: var(--color-ink); }
+.hh-stage { position: relative; height: calc(100svh - 3.5rem); min-height: 560px; max-height: 1000px; overflow: hidden; }
+.hh-plate { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+/* Laid into the floor: the panel is drawn flat, then the camera's perspective is applied with one matrix3d. */
+.hh-panel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 34px;
+  pointer-events: none;
+}
+/* The same deep oxide as the word in the plate (the panel's 3D transform isolates it, so blend modes can't reach
+   the floor; the colour is matched instead). */
+.hh-sentence {
+  margin: 0;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: #553b2a; /* the word's own colour in the plate, sampled */
+  opacity: 0.94;
+}
+.hh-lamps { height: auto; overflow: visible; }
+.hh-lamp { fill: #4a3224; opacity: 0.45; }
+.hh-lamp-on { fill: #ffe2b8; filter: drop-shadow(0 0 0.35px #ffb866) drop-shadow(0 0 0.9px rgb(255 170 90 / 0.6)); }
+/* The plate melts into the page: dark under the header and where the page carries on. */
+.hh-fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--color-ink), transparent 10%, transparent 86%, var(--color-ink)),
+    radial-gradient(120% 90% at 50% 45%, transparent 60%, rgb(27 27 31 / 0.55));
+}
+.hh-walkers { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.hh-walker { position: absolute; left: 0; top: 0; height: auto; opacity: 0; will-change: transform; }
+/* The figures were lit on a pale studio floor; this settles them into the floor's warmer, dimmer light. */
+.hh-walker { filter: brightness(0.86) saturate(0.9) sepia(0.12); }

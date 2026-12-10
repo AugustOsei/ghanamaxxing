@@ -1,0 +1,15 @@
+{
+  "id": "santa-sack",
+  "width": 352,
+  "height": 282,
+  "feet": [
+    0.179,
+    0.521
+  ],
+  "figure": 0.493,
+  "velocity": [
+    -0.1839,
+    0.0395
+  ],
+  "seconds": 1.125
+}

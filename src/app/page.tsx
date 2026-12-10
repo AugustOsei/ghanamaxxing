@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AppRingHero, type RingApp } from "@/components/apps-ring/app-ring-hero";
+import { FloorHero } from "@/components/holiday/floor-hero";
+import { isHolidaySeason } from "@/config/holiday";
 import { CategoryGrid } from "@/components/home/category-grid";
 import { CommunityPreview } from "@/components/home/community-preview";
 import { JsonLd } from "@/components/json-ld";
@@ -62,12 +64,18 @@ export default async function HomePage() {
           publisher: { "@type": "Organization", name: "August Engine", url: "https://www.augustengine.com" },
         }}
       />
-      {/* The app ring: the listings themselves round Ghana's flag. It replaced the cedi band (Nov 2026), which is
-          still at /lab/cedi; the original letters hero is in src/components/hero/hero.tsx. */}
-      <AppRingHero
-        apps={dailyShuffle(launches).map(({ slug, name, tagline, type, city, logo_url }): RingApp => ({ slug, name, tagline, type, city, logo_url }))}
-        total={launches.length}
-      />
+      {/* From 15 Dec to 6 Jan the holiday floor with its countdown to 2027 (src/config/holiday.ts); otherwise the app
+          ring: the listings themselves round Ghana's flag. It replaced the cedi band (Nov 2026), which is still at
+          /lab/cedi; the original letters hero is in src/components/hero/hero.tsx. The page revalidates every minute,
+          so the switch happens by itself. */}
+      {isHolidaySeason(Date.now()) ? (
+        <FloorHero />
+      ) : (
+        <AppRingHero
+          apps={dailyShuffle(launches).map(({ slug, name, tagline, type, city, logo_url }): RingApp => ({ slug, name, tagline, type, city, logo_url }))}
+          total={launches.length}
+        />
+      )}
 
       <div className="gm-adinkra">
       <section className="mx-auto max-w-6xl px-4 pt-16 pb-20 sm:pt-24">

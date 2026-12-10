@@ -1,0 +1,15 @@
+{
+  "id": "santa-wave",
+  "width": 496,
+  "height": 398,
+  "feet": [
+    0.2,
+    0.528
+  ],
+  "figure": 0.492,
+  "velocity": [
+    0.1731,
+    0.0383
+  ],
+  "seconds": 1.167
+}
