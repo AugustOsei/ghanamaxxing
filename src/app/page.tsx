@@ -34,6 +34,9 @@ export default async function HomePage() {
   const listedTime = (launch: (typeof launches)[number]) => Date.parse(launch.listed_at ?? launch.created_at);
   const addedThisWeek = launches.filter((launch) => listedTime(launch) >= Date.parse(week)).length;
 
+  // From 15 Dec to 6 Jan the holiday floor; HOLIDAY_PREVIEW=1 in .env.local shows it early, locally only.
+  const holiday = isHolidaySeason(Date.now()) || process.env.HOLIDAY_PREVIEW === "1";
+
   const apps = [...launches]
     .sort((a, b) => listedTime(b) - listedTime(a) || a.slug.localeCompare(b.slug))
     .map((launch): BrowseApp => {
@@ -67,8 +70,8 @@ export default async function HomePage() {
       {/* From 15 Dec to 6 Jan the holiday floor with its countdown to 2027 (src/config/holiday.ts); otherwise the app
           ring: the listings themselves round Ghana's flag. It replaced the cedi band (Nov 2026), which is still at
           /lab/cedi; the original letters hero is in src/components/hero/hero.tsx. The page revalidates every minute,
-          so the switch happens by itself. */}
-      {isHolidaySeason(Date.now()) ? (
+          so the switch happens by itself. HOLIDAY_PREVIEW=1 in .env.local shows it early, locally only. */}
+      {holiday ? (
         <FloorHero />
       ) : (
         <AppRingHero
@@ -77,7 +80,8 @@ export default async function HomePage() {
         />
       )}
 
-      <div className="gm-adinkra">
+      {/* The Adinkra wall carries on from the app ring; under the holiday floor it would be a second texture. */}
+      <div className={holiday ? undefined : "gm-adinkra"}>
       <section className="mx-auto max-w-6xl px-4 pt-16 pb-20 sm:pt-24">
         <h2 className="max-w-4xl font-display text-[clamp(1.75rem,5vw,3.25rem)] leading-[1.12] font-semibold tracking-tight text-balance md:mx-auto md:text-center">
           Discover and back the apps and startups coming out of Ghana.

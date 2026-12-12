@@ -54,25 +54,56 @@ made. Built by Augustine Osei (August Engine) in one night, launched on X/Linked
   band (`?theme=dark`, `?v=pair` for the unfinished girl-and-boy version with stand-in characters).
 - `src/components/holiday/floor-hero.tsx`: **the home hero from 15 Dec 2026 to 6 Jan 2027** (`src/config/holiday.ts`;
   the page picks it by date and goes back to the app ring by itself; also at `/lab/holiday`, where `?now=2026-12-31T23:59:50Z`
-  previews midnight). A polished red-oxide floor in late harmattan sun, seen from above, with GHANAMAXXING set into it
-  in one serif (Libre Baskerville) and one colour, a deeper tone of the floor, like the reference August liked (one
+  previews midnight; `?floor=oxide` / `?floor=deep-oxide` show the earlier floors; `HOLIDAY_PREVIEW=1` in `.env.local` shows
+  it on the local home page early, never set it on Vercel). A polished graphite floor in the page's own blue-grey black, lit by
+  one soft neutral light that is only a lighter black, falling off to the page's colour at the edges (a warm sun read
+  as sepia against the cool site, and the red-oxide floor fought it outright), seen from above, with GHANAMAXXING set
+  into it in the site's own Fredoka SemiBold (`scripts/holiday/Fredoka-SemiBold.ttf`, overlaps merged so Blender
+  doesn't punch holes in the A's) and one colour, a near-black matte tone, like the reference August liked (one
   font, one colour from the floor). Floor and word are one Blender render per layout (`scripts/holiday/plaza.py`, then
   `finish.py`; about 20 KB each), which also writes where the countdown's floor panel lands in the image. The countdown
-  is live DOM laid into the floor with one `matrix3d` from those corners: a sentence that changes unit as midnight nears
-  ("21 days to 2027", "14 hours…", "39 minutes…", "5 seconds…") over a row of lamps, then "Happy new year" with 2027 in
+  is live DOM laid into the floor with one `matrix3d` from those corners, laid out at the size it shows (`zoom` on the inner
+  panel) so the matrix only adds perspective (shrunk by the matrix, the lamps and their labels were resampled and blurred): a sentence that changes unit as midnight nears
+  ("21 days to 2027", "14 hours…", "39 minutes…", "5 seconds…") over a row of lamps labelled hours / minutes /
+  seconds (unlabelled, "06:21:38" read as a clock), then "Happy new year" with 2027 in
   the lamps and confetti in the flag colours at the moment itself. Rejected on the way, so don't bring back without
-  asking: the bubble letters on the floor, the Adinkra tile floor, white terrazzo chips (read as snow), two-colour type,
-  a bare row of numbers with no sentence. Eight walkers cross it (`src/components/holiday/walkers.tsx`,
+  asking: the bubble letters on the floor, the Adinkra tile floor, white terrazzo chips (read as snow), the red-oxide floor
+  and any warm-tinted light (clashed with the cool black site), a serif on the floor (a different voice from the rest of the
+  site), a dark fade under the header, the Adinkra wall under this hero (two textures), two-colour type,
+  a bare row of numbers with no sentence, and a light sand theme for the whole site (tried 12 Dec 2026: on a light
+  floor the walkers lost their punch and every flaw in their movement showed; August kept the dark site). Six walkers cross it as of 12 Dec 2026: the coder, the drone pilot, the okada rider, the waving Father Christmas, and two women added that day, a designer in a Santa hat drawing on a tablet and a creator filming herself in a ring light (which faces her, as August asked, so from the camera it's the ring's dark back with a glow round the edge). They were made with the coder's own recipe (his still as the camera reference, his exact Seedance prompt with only who and what changed): the 11 Dec prompts added "each foot lifts clearly off the floor, swings a full step forward", and all three clips made with it came back with a held kick, so never use that wording. Out until regenerated (reasons in `holiday-walkers.ts`): Father Christmas with his sack (frozen frames), the phone woman and the robot girl (stiff high kick), and the market woman with the head pan (her near foot hangs in the air toe-up for over half a second each cycle, then her feet shuffle together: a step-together limp that's in the raw Seedance clip, so no processing fixes it).
+  The phone lady, market woman, robot girl and okada were regenerated on 11 Dec 2026 side-on, with props big and bright
+  enough to read at phone size (a glowing phone held high, a silver head pan of fruit, a blue robot, spoked wheels that
+  visibly turn); every clip is retimed and timed by step rate (below). The background remover dropped props in and out (the
+  silver head pan flickered, the blue robot was missing): `walker_clip.py` now carries the matte through time along
+  optical flow, only where colour still matches and the remover had the figure nearby within a third of a second,
+  then removes floor-looking pixels where the figure only passes now and then; `--fill` also keeps strongly coloured
+  props the remover never had (the robot), and `--fill-tone` grey ones (the creator's ring light and phone, whose dark back the remover took for
+  floor: above the waist and ahead of the figure only, so the shadow and the floor's light bands stay out). Generated walks hold and lurch (Seedance's speed ramp), so each loop is
+  retimed to move at a constant rate, wrapping round its seam, with optical-flow in-betweens (`--wheels` leaves the
+  bike as generated). `fit_speed.py` records each clip's steps per second from the legs' repeat, and the page plays
+  each walker at their own step rate between 1.7 and 2.3 steps/s, chosen so everyone covers about half a body height a second (`BODY_HEIGHTS_PER_SECOND` in `walkers.tsx`): one rate for all left the coder, whose generated stride is half the others', crawling at half their pace. He's capped at 2.3 (a brisk walk) and is still the slowest, so near-slow-motion clips walk naturally;
+  check the step count against the feet by eye, since a wrong count plays someone twice too fast. Give a side-on clip no vertical speed (VY 0): the waving Father Christmas carried a downward drift of a quarter of his forward speed, so on desktop no lane could hold his crossing and he never appeared. Every finished clip goes through `scripts/holiday/clean_edges.py` (walker_clip.py calls it): soft edge pixels lighter than the figure take the figure's colour, so there's no pale outline from the studio floor, and light specks away from the figure are dropped. `scale` in
+  `holiday-walkers.ts` evens out head sizes where a prop counts in the clip's height (the market woman's head pan) (`src/components/holiday/walkers.tsx`,
   `src/config/holiday-walkers.ts`): soft clay figures from one Higgsfield character sheet (Seedream), each animated with
-  Seedance 2.5 on a grey floor at this camera and sun, then cut by `scripts/holiday/walker_clip.py` into a walk-in-place
-  loop (seam crossfaded, shadow kept as soft black, ~30–90 KB WebM, HEVC .mov for Safari). The page moves them across
+  Seedance 2.5 on a grey floor at this camera and sun, generated walking on the spot with the same first and
+  last frame (a seamless loop; cut loops from walk-across clips, and crossfaded or morphed seams, all showed as obvious
+  repeats), then cut by `scripts/holiday/walker_clip.py --in-place VX VY` (speed in figure heights per second, measured
+  from the earlier walk-across clips, then checked against the clip's own planted foot by `scripts/holiday/fit_speed.py`,
+  which rewrites it when it is off by more than half; it follows any small drift and closes on the best-matching frame), shadow drawn from the
+  figure's own silhouette cast toward the bottom right (cutting real shadows out of these clips either brought the
+  floor's light bands along or broke them off), movement evened out with optical-flow in-betweens, ~80–180 KB WebM, constant-quality HEVC .mov of similar size for Safari). The page moves them across
   the floor at the clip's own speed, sized by the floor's depth, entering past one edge and leaving past the other in the
-  direction they face, never mirrored. Lanes are planned for the whole crossing: clear of the countdown (a diagonal
-  walker may cut across it for a few seconds), of the page fades, and of anyone they'd walk into; nobody appears twice
-  at once and the two Father Christmases never cross together. A player only shows a walker once its clip is playing.
-  Up to 4 at a time on phones, 5 on desktop, loaded after first paint, none with reduced motion or Data Saver. Each
-  clip's speed is fitted over its own stride (generated walks speed up and slow down), so feet stay planted. Drawn at about 1 m tall
-  against the lettering on purpose (life size looked like giants). Walkers face their direction of travel, so clips
+  direction they face, never mirrored. Lanes are planned for the whole crossing: clear of the word and countdown (one band, from the
+  word's top, measured as panel heights in `WORD_ABOVE` in `floor-hero.tsx`; a diagonal walker may cut across for a few
+  seconds), above and below it, of the page fades, and at least 1.3 figure heights from anyone else's
+  lane (closer, people stacked or walked through each other); on wide screens a lane can hold followers spaced well apart; nobody appears twice
+  at once and the two Father Christmases never cross together. A player only shows a walker once its clip is playing. The hero is `isolation: isolate` so the
+  walkers' depth-sorted z-indexes stay under the sticky header.
+  Up to 4 at a time on phones, 5 on desktop (never more players than walkers), started just after the hero paints (not on page load, which waits for the map), none with reduced motion or Data Saver. Each
+  clip's speed is fitted over its own stride (generated walks speed up and slow down), so feet stay planted. Drawn at about 1.5 m tall
+  on desktop and 1.85 m on phones (`WALKER_METRES`; 15% up on 12 Dec 2026 from 1.3 and 1.6 so what they carry reads, with lanes below the lamps moved down so heads clear the labels) against the lettering on purpose (life size looked like giants; at
+  1.3 m on a phone they were about 45px and what they carried was lost), each stepping at their own natural rate (see above) whatever their generated pace. Walkers face their direction of travel, so clips
   are never mirrored (that would flip the shadow against the sun).
 - `src/components/apps-ring/app-ring-hero.tsx`: **the home hero since late Nov 2026** (also at `/lab/apps` for tuning). The cedi band's
   ring and flag, but the tiles are the listings (logo, type ring, name). Only 12 (phone) / 18 tiles exist; each picks
@@ -131,7 +162,8 @@ made. Built by Augustine Osei (August Engine) in one night, launched on X/Linked
   (`src/app/opengraph-image.png`, made from the hero letters).
 - The About page says "no rankings or leaderboards", which describes what the site isn't. Left for the owner's voice.
 - `hero.tsx` was reformatted mid-session; formatting is inconsistent with the rest (no Prettier config in repo).
-- Safari HEVC playback was only tested via a Chrome simulation of Safari's autoplay rules, not in real Safari.
+- Safari HEVC playback was only tested via a Chrome simulation of Safari's autoplay rules, not in real Safari. That includes the
+  holiday walkers' `.mov` clips (12 Dec 2026: the Claude app had no Screen Recording permission, so Safari couldn't be looked at).
 - Listings with no city have no map pin, so the map legend leaves them out.
 - The app ring (and the cedi band before it) was only checked in Chrome (desktop and phone sizes). Safari and real budget Android phones (the
   flag's cloth sim) still need a look. The Bank of Ghana asks for prior approval to use cedi images; the owner

@@ -6,8 +6,7 @@ from pathlib import Path
 
 from PIL import Image
 
-for layout in ("phone", "desktop"):
-    src = Path(f"public/holiday/plaza-{layout}.png")
+for src in sorted(Path("public/holiday").glob("plaza-*.png")):
     out = src.with_suffix(".webp")
     Image.open(src).convert("RGB").save(out, "WEBP", quality=78, method=6)
     src.unlink()

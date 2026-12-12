@@ -1,15 +1,16 @@
 {
   "id": "seller",
-  "width": 546,
-  "height": 464,
+  "width": 514,
+  "height": 436,
   "feet": [
-    0.145,
+    0.155,
     0.53
   ],
   "figure": 0.491,
   "velocity": [
-    0.1876,
-    0.0252
+    0.0856,
+    0.0
   ],
-  "seconds": 1.333
+  "seconds": 2.667,
+  "cadence": 1.5
 }

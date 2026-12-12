@@ -1,15 +1,16 @@
 {
   "id": "coder",
-  "width": 632,
-  "height": 510,
+  "width": 634,
+  "height": 514,
   "feet": [
-    0.165,
+    0.164,
     0.529
   ],
   "figure": 0.492,
   "velocity": [
-    0.1504,
-    -0.0074
+    0.1124,
+    -0.0038
   ],
-  "seconds": 1.542
+  "seconds": 3.375,
+  "cadence": 1.778
 }

@@ -836,15 +836,27 @@ body {
 
 
 /* Holiday hero (src/components/holiday/floor-hero.tsx): a rendered floor with the live countdown laid into it. */
-.hh-hero { position: relative; overflow: hidden; background: var(--color-ink); }
+/* isolate: the walkers' depth-sorted z-indexes stay inside the hero, under the sticky header. */
+.hh-hero { position: relative; overflow: hidden; background: var(--color-ink); isolation: isolate; z-index: 0; }
 .hh-stage { position: relative; height: calc(100svh - 3.5rem); min-height: 560px; max-height: 1000px; overflow: hidden; }
+/* On tall phones a full-screen floor left a band of empty floor under the lamps; this keeps the page copy close. */
+@media (max-aspect-ratio: 4/5) {
+  .hh-stage { height: min(calc(100svh - 3.5rem), 158vw); min-height: 520px; }
+  /* Cropped from lower down, so the extra floor goes from below the lamps, not above the word (matched in fit()). */
+  .hh-plate { object-position: 50% 22%; }
+}
 .hh-plate { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+/* The floor dissolves into the section's own page colour (no overlay to match), on an eased curve so there's no line
+   where it ends. */
+.hh-plate {
+  -webkit-mask-image: linear-gradient(#000 52%, rgb(0 0 0 / 0.94) 60%, rgb(0 0 0 / 0.8) 68%, rgb(0 0 0 / 0.58) 76%,
+    rgb(0 0 0 / 0.34) 84%, rgb(0 0 0 / 0.14) 92%, rgb(0 0 0 / 0.03) 97%, transparent);
+  mask-image: linear-gradient(#000 52%, rgb(0 0 0 / 0.94) 60%, rgb(0 0 0 / 0.8) 68%, rgb(0 0 0 / 0.58) 76%,
+    rgb(0 0 0 / 0.34) 84%, rgb(0 0 0 / 0.14) 92%, rgb(0 0 0 / 0.03) 97%, transparent);
+}
 /* Laid into the floor: the panel is drawn flat, then the camera's perspective is applied with one matrix3d. */
+.hh-panel-box { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
 .hh-panel {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -865,16 +877,30 @@ body {
 .hh-lamps { height: auto; overflow: visible; }
 .hh-lamp { fill: #4a3224; opacity: 0.45; }
 .hh-lamp-on { fill: #ffe2b8; filter: drop-shadow(0 0 0.35px #ffb866) drop-shadow(0 0 0.9px rgb(255 170 90 / 0.6)); }
-/* The plate melts into the page: dark under the header and where the page carries on. */
+/* A soft vignette at the sides; the bottom dissolves through the plate's mask (no fade under the header: August cut it). */
 .hh-fade {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    linear-gradient(var(--color-ink), transparent 10%, transparent 86%, var(--color-ink)),
-    radial-gradient(120% 90% at 50% 45%, transparent 60%, rgb(27 27 31 / 0.55));
+  background: radial-gradient(120% 90% at 50% 40%, transparent 60%, rgb(27 27 31 / 0.5));
 }
 .hh-walkers { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+/* Walkers below the countdown fade with the floor as it dissolves, a little later than it so they still read. */
+.hh-walkers {
+  -webkit-mask-image: linear-gradient(#000 66%, rgb(0 0 0 / 0.85) 78%, rgb(0 0 0 / 0.5) 90%, transparent);
+  mask-image: linear-gradient(#000 66%, rgb(0 0 0 / 0.85) 78%, rgb(0 0 0 / 0.5) 90%, transparent);
+}
 .hh-walker { position: absolute; left: 0; top: 0; height: auto; opacity: 0; will-change: transform; }
 /* The figures were lit on a pale studio floor; this settles them into the floor's warmer, dimmer light. */
 .hh-walker { filter: brightness(0.86) saturate(0.9) sepia(0.12); }
+/* The dark floor finishes being compared (?floor= on /lab/holiday): the sentence takes each word's sampled colour. */
+.hh-graphite .hh-sentence { color: #1c1510; }
+.hh-graphite .hh-lamp { fill: #2a221c; opacity: 0.5; }
+.hh-deep-oxide .hh-sentence { color: #1c0e03; }
+.hh-deep-oxide .hh-lamp { fill: #2e1608; opacity: 0.5; }
+/* Graphite, the home floor: one colour family with the page, so the sentence is the word's own dark grey and the
+   walkers are only settled into the light, not warmed. */
+.hh-graphite .hh-sentence { color: #08090a; opacity: 1; letter-spacing: 0.02em; }
+.hh-graphite .hh-lamp { fill: #2b2c31; opacity: 0.5; }
+.hh-graphite .hh-walker { filter: brightness(0.9) saturate(0.95); }
+.hh-lamp-label { font-family: var(--font-display-face), sans-serif; font-weight: 600; font-size: 3.1px; fill: #b9bac1; letter-spacing: 0.02em; }

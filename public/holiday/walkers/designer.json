@@ -1,0 +1,16 @@
+{
+  "id": "designer",
+  "width": 514,
+  "height": 424,
+  "feet": [
+    0.171,
+    0.531
+  ],
+  "figure": 0.491,
+  "velocity": [
+    0.1405,
+    0.0
+  ],
+  "seconds": 2.042,
+  "cadence": 0.979
+}

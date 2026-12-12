@@ -13,14 +13,30 @@ import { HOLIDAY_WALKERS, type Walker } from "@/config/holiday-walkers";
 /** Pixels per metre on screen at a given y, from two known depths (the countdown panel's far and near edges). */
 export type FloorScale = { y0: number; ppm0: number; y1: number; ppm1: number };
 
-// Drawn a little smaller than life against the lettering, so the word stays the biggest thing on the floor.
-const PERSON_METRES = 1.05;
-const PACE = 1.1; // the generated walks amble; the clip and its movement are both sped up by this, so feet stay put
+// Everyone walks at the same natural step rate, however fast their clip was generated (some came out in near slow
+// motion): each clip, and their movement with it, is sped up or slowed to this, so feet stay put. The bike has no
+// steps and plays a little faster than generated.
+// Each walker steps at their own rate, in a natural range, chosen so everyone covers ground at about the same speed:
+// the clips came out with very different strides (the coder's is half the others'), so one step rate for all left him
+// crawling at half everyone's pace. Feet stay put, since the clip and the movement speed up together.
+const BODY_HEIGHTS_PER_SECOND = 0.5; // how fast everyone aims to cross the floor
+const STEPS_PER_SECOND = [1.7, 2.3]; // a relaxed walk to a brisk one
+const BIKE_PACE = 1.3;
 
 // Safari only does alpha in HEVC, everyone else in VP9 WebM, and neither reports it; pick by engine.
 const canHevcAlpha = () => /Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Android|Firefox/.test(navigator.userAgent);
 const clipUrl = (id: string) => `/holiday/walkers/${id}.${canHevcAlpha() ? "mov" : "webm"}`;
+/** How much faster than generated a walker's clip plays, and so how much faster they move (feet stay put). */
+const paceOf = (w: Walker) => {
+  if (!w.cadence) return BIKE_PACE;
+  // Body heights per second as generated (the clip's speed in its own heights, over the figure's share of them).
+  const travel = (Math.abs(w.velocity[0]) * w.width) / w.height / w.figure;
+  const [slow, brisk] = STEPS_PER_SECOND;
+  return Math.min(brisk / w.cadence, Math.max(slow / w.cadence, BODY_HEIGHTS_PER_SECOND / travel));
+};
 const group = (w: Walker) => (w.id.startsWith("santa") ? "santa" : w.id);
+// Never more players than walkers who can be out at once (nobody appears twice).
+const MAX_OUT = new Set(HOLIDAY_WALKERS.map(group)).size;
 
 type Trip = {
   walker: Walker;
@@ -32,17 +48,20 @@ type Trip = {
   ready: boolean; // their clip is playing
 };
 
-export function Walkers({ width, height, scale, avoid, slots }: {
+export function Walkers({ width, height, scale, avoid, metres, slots }: {
   width: number;
   height: number;
   scale: FloorScale;
-  /** A band of the floor to keep feet out of (the countdown), in stage pixels. */
+  /** A band of the floor to keep feet out of (the word and the countdown), in stage pixels. */
   avoid: [number, number];
+  /** How tall a person is drawn, in metres of floor at their depth. */
+  metres: number;
   slots: number;
 }) {
+  slots = Math.min(slots, MAX_OUT);
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
-  const live = useRef({ width, height, scale, avoid });
-  live.current = { width, height, scale, avoid };
+  const live = useRef({ width, height, scale, avoid, metres });
+  live.current = { width, height, scale, avoid, metres };
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -55,7 +74,7 @@ export function Walkers({ width, height, scale, avoid, slots }: {
       return Math.max(ppm0 * 0.4, ppm0 + ((ppm1 - ppm0) * (y - y0)) / (y1 - y0));
     };
     const sizeAt = (w: Walker, y: number) => {
-      const h = (PERSON_METRES * ppmAt(y)) / w.figure;
+      const h = (live.current.metres * (w.scale ?? 1) * ppmAt(y)) / w.figure;
       return { h, w: (h * w.width) / w.height };
     };
     const trips: (Trip | null)[] = new Array(slots).fill(null);
@@ -64,39 +83,50 @@ export function Walkers({ width, height, scale, avoid, slots }: {
     /** Where a walker's feet would run from and to (they drift toward or away from the camera as they cross). */
     const span = (walker: Walker, y: number): [number, number] => {
       const { w, h } = sizeAt(walker, y);
-      const seconds = (live.current.width + w) / Math.abs(walker.velocity[0] * w * PACE);
-      const y2 = y + walker.velocity[1] * h * PACE * seconds;
+      const seconds = (live.current.width + w) / Math.abs(walker.velocity[0] * w * paceOf(walker));
+      const y2 = y + walker.velocity[1] * h * paceOf(walker) * seconds;
       return [Math.min(y, y2), Math.max(y, y2)];
     };
 
     /** A free lane: the whole crossing stays on the floor, out of the countdown, and clear of everyone else's. */
     const pickLane = (walker: Walker): number | null => {
       const { height: H, avoid: [p0, p1] } = live.current;
-      // The panel has room round the words; keep clear of the sentence and lamps themselves.
-      const a0 = p0 + (p1 - p0) * 0.12, a1 = p1 - (p1 - p0) * 0.08;
+      // The band runs from the top of the word to the bottom of the panel, which has a little room under the lamps.
+      const a0 = p0, a1 = p1 - (p1 - p0) * 0.04;
       for (let attempt = 0; attempt < 40; attempt++) {
-        const y = H * (0.16 + 0.7 * Math.random());
+        const y = H * (0.16 + 0.74 * Math.random());
         const [lo, hi] = span(walker, y);
-        if (lo < H * 0.16 || hi > H * 0.86) continue; // clear of the fades into the page
+        // On the floor: clear of the top edge, and above where the floor has mostly dissolved into the page (the
+        // walkers fade with it there, see .hh-walkers).
+        if (lo < H * 0.14 || hi > H * 0.88) continue;
         const tall = sizeAt(walker, hi).h * walker.figure;
-        // They may cut across the countdown, as people would, but never walk along it: their body may cover the
-        // sentence or lamps for a few seconds at most.
-        const b0 = a0 - tall * 0.1, b1 = a1 + tall * 0.9;
-        const overlap = Math.max(0, Math.min(hi, b1) - Math.max(lo, b0));
-        if (overlap > 0) {
+        // They may cut across the word and countdown, as people would, but never walk along them: their body may
+        // cover the lettering for a few seconds at most.
+        const b0 = a0 - tall * 0.1, b1 = a1 + tall * 1.08; // below the lamps, their head (and the drone at head height) clears the labels
+        const overlap = Math.min(hi, b1) - Math.max(lo, b0);
+        if (hi > b0 && lo < b1) {
+          // (A level walker's path has no height, so "inside the band at all" is the test, not the overlap's size.)
           const { h } = sizeAt(walker, y);
-          const drift = Math.abs(walker.velocity[1] * h * PACE);
-          if (drift < 1e-3 || overlap / drift > 4) continue;
+          const drift = Math.abs(walker.velocity[1] * h * paceOf(walker));
+          if (drift < 1e-3 || Math.max(overlap, 0) / drift > 4) continue;
         }
         const dir = walker.velocity[0] > 0 ? 1 : -1;
         const speed = Math.abs(walker.velocity[0] * sizeAt(walker, y).w);
         const clash = trips.some((t) => {
           if (!t) return false;
-          // Following someone the same way, no faster than them, they never meet.
-          if (t.dir === dir && t.ready && performance.now() > t.startAt + 2500 && speed <= Math.abs(t.walker.velocity[0] * sizeAt(t.walker, t.y).w)) return false;
+          // Following someone the same way, no faster than them, they never meet, as long as they're already well
+          // out onto the floor (otherwise the two travel stuck together).
+          if (t.dir === dir && t.ready && performance.now() > t.startAt) {
+            const W = live.current.width;
+            const ahead = dir > 0 ? t.x : W - t.x;
+            // (On a wide screen a lane holds two or three people spaced well apart; on a phone, one at a time.)
+            const room = W > 900 ? Math.max(W * 0.28, 380) : W * 0.6;
+            if (ahead > room && speed <= Math.abs(t.walker.velocity[0] * sizeAt(t.walker, t.y).w)) return false;
+          }
           const [tlo, thi] = t.span;
-          // People may pass in front of each other at different depths, but never walk through one another.
-          const gap = Math.max(tall, sizeAt(t.walker, thi).h * t.walker.figure) * 0.35;
+          // Lanes a full figure apart at least, so nobody's head or shadow ever overlaps anyone else (closer lanes let
+          // people walk through one another, or travel stacked together).
+          const gap = Math.max(tall, sizeAt(t.walker, thi).h * t.walker.figure) * 1.3;
           return lo < thi + gap && hi > tlo - gap;
         });
         if (!clash) return y;
@@ -108,12 +138,19 @@ export function Walkers({ width, height, scale, avoid, slots }: {
       trips[slot] = null;
       const v = players[slot];
       const busy = new Set(trips.filter((t): t is Trip => !!t).map((t) => group(t.walker)));
-      const options = HOLIDAY_WALKERS.filter((w) => !busy.has(group(w)) && w.id !== lastIn[slot]);
-      if (!v || !options.length) return;
+      const free = HOLIDAY_WALKERS.filter((w) => !busy.has(group(w)));
+      // Not the same walker twice running on this player, unless they're the only one free.
+      const options = free.length > 1 ? free.filter((w) => w.id !== lastIn[slot]) : free;
+      if (!v) return;
+      // Everyone is already out (more players than walkers): try again shortly rather than leave this player idle for good.
+      if (!options.length) {
+        window.setTimeout(() => alive && send(slot, performance.now(), 0), 1500);
+        return;
+      }
       const walker = options[Math.floor(Math.random() * options.length)];
       const y = pickLane(walker);
       if (y === null) {
-        window.setTimeout(() => alive && send(slot, performance.now(), 0), 1500);
+        window.setTimeout(() => alive && send(slot, performance.now(), 0), 700);
         return;
       }
       const dir = walker.velocity[0] > 0 ? 1 : -1;
@@ -129,8 +166,8 @@ export function Walkers({ width, height, scale, avoid, slots }: {
         if (trips[slot] === trip) trip.ready = true;
       };
       v.src = clipUrl(walker.id);
-      v.defaultPlaybackRate = PACE;
-      v.playbackRate = PACE;
+      v.defaultPlaybackRate = paceOf(walker);
+      v.playbackRate = paceOf(walker);
       v.currentTime = Math.random() * walker.seconds;
       v.play()?.catch(() => {});
     };
@@ -151,8 +188,8 @@ export function Walkers({ width, height, scale, avoid, slots }: {
         }
         const { w, h } = sizeAt(trip.walker, trip.y);
         // The clip's velocity is in clip widths and heights per second.
-        trip.x += trip.walker.velocity[0] * w * PACE * dt;
-        trip.y += trip.walker.velocity[1] * h * PACE * dt;
+        trip.x += trip.walker.velocity[0] * w * paceOf(trip.walker) * dt;
+        trip.y += trip.walker.velocity[1] * h * paceOf(trip.walker) * dt;
         v.style.opacity = "1";
         v.style.width = `${w}px`;
         v.style.transform = `translate3d(${trip.x - trip.walker.feet[0] * w}px, ${trip.y - trip.walker.feet[1] * h}px, 0)`;
@@ -161,7 +198,7 @@ export function Walkers({ width, height, scale, avoid, slots }: {
         const gone = trip.dir > 0 ? trip.x - trip.walker.feet[0] * w > W + 4 : trip.x + (1 - trip.walker.feet[0]) * w < -4;
         if (gone) {
           v.style.opacity = "0";
-          send(s, now, 600 + Math.random() * 3500);
+          send(s, now, 300 + Math.random() * 1500);
         }
       });
       raf = requestAnimationFrame(tick);
@@ -171,16 +208,16 @@ export function Walkers({ width, height, scale, avoid, slots }: {
       if (!alive) return;
       last = performance.now();
       // They walk in one after another, not all at once.
-      for (let s = 0; s < slots; s++) send(s, last, s * 1400 + Math.random() * 900);
+      for (let s = 0; s < slots; s++) send(s, last, s * 900 + Math.random() * 600);
       raf = requestAnimationFrame(tick);
     };
-    // After the page has painted and loaded, so the clips never hold up the first view.
+    // Shortly after the hero has painted, without waiting for the rest of the page (the map and listing images
+    // below can take many seconds on mobile data); each clip is small and only loads when its walker sets off.
     let timer = 0;
     const later = () => {
-      timer = window.setTimeout(begin, 400);
+      timer = window.setTimeout(begin, 900);
     };
-    if (document.readyState === "complete") later();
-    else window.addEventListener("load", later, { once: true });
+    later();
 
     const onVis = () => players.forEach((v) => (document.hidden ? v?.pause() : v?.getAttribute("src") && v.play()?.catch(() => {})));
     document.addEventListener("visibilitychange", onVis);
@@ -188,7 +225,6 @@ export function Walkers({ width, height, scale, avoid, slots }: {
       alive = false;
       cancelAnimationFrame(raf);
       clearTimeout(timer);
-      window.removeEventListener("load", later);
       document.removeEventListener("visibilitychange", onVis);
       players.forEach((v) => {
         if (!v) return;

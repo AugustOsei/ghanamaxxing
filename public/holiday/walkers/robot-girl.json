@@ -1,15 +1,16 @@
 {
   "id": "robot-girl",
-  "width": 464,
-  "height": 364,
+  "width": 592,
+  "height": 438,
   "feet": [
     0.217,
-    0.516
+    0.523
   ],
-  "figure": 0.49,
+  "figure": 0.491,
   "velocity": [
-    -0.1704,
-    0.0254
+    -0.0589,
+    0.0
   ],
-  "seconds": 0.958
+  "seconds": 3.542,
+  "cadence": 0.565
 }

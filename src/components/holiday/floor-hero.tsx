@@ -1,6 +1,6 @@
 "use client";
 
-// Holiday hero (Dec 2026): a polished red-oxide floor in late harmattan sun, seen from above, with GHANAMAXXING set
+// Holiday hero (Dec 2026): a polished graphite floor in one pool of late harmattan sun, seen from above, with GHANAMAXXING set
 // into it. The floor and the word are one rendered plate (scripts/holiday/plaza.py). The countdown is live: a sentence
 // ("21 days to 2027") and a row of lamps, laid into the same floor with the camera's own perspective, so it is always
 // right and always crisp. At midnight in Accra the lamps show 2027 and confetti in Ghana's colours falls.
@@ -14,6 +14,13 @@ import { Walkers, type FloorScale } from "./walkers";
 type Plate = typeof phonePlate;
 const PLATES = { phone: phonePlate as Plate, desktop: desktopPlate as Plate };
 const PX_PER_METRE = 100; // the panel is laid out in centimetres
+// How far above the countdown panel the word GHANAMAXXING reaches, in panel heights (measured from the plates), so the
+// walkers keep off the word as well as the countdown.
+const WORD_ABOVE = { phone: 1.02, desktop: 0.5 };
+// How tall the walkers are drawn, in metres of floor. A little under life size against the lettering, so the word stays
+// the biggest thing on the floor; larger on phones, where at 1.3 m they were about 45px and what they carry was lost.
+// 15% up on 12 Dec 2026 (from 1.6 and 1.3) so the tablet and ring light read.
+const WALKER_METRES = { phone: 1.85, desktop: 1.5 };
 const CONFETTI_COLORS = ["#CE1126", "#FCD116", "#006B3F", "#F5C542", "#111111"];
 
 /** A CSS matrix3d that maps a w×h box onto the quad q (top-left, top-right, bottom-right, bottom-left). */
@@ -31,7 +38,7 @@ function quadMatrix(w: number, h: number, q: number[][]) {
 
 // 5×7 lamp glyphs, one string per row.
 const GLYPHS: Record<string, string[]> = {
-  "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
+  "0": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"], // plain: a slashed zero read as "Ø"
   "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
   "2": ["01110", "10001", "00001", "00010", "00100", "01000", "11111"],
   "3": ["11111", "00010", "00100", "00010", "00001", "10001", "01110"],
@@ -55,21 +62,49 @@ function lampColumns(text: string) {
   return cols;
 }
 
+/** Labels under the lamp groups, so "06:21:38" under "21 days to 2027" reads as time left, not a clock. */
+function lampLabels(text: string) {
+  const groups = text.split(":").length;
+  if (!text.includes(":")) return /^\d{1,2}$/.test(text) ? ["seconds"] : [];
+  return groups === 3 ? ["hours", "minutes", "seconds"] : ["minutes", "seconds"];
+}
+
 function Lamps({ text }: { text: string }) {
   const cols = lampColumns(text);
   const W = cols.length + 2;
+  // The middle column of each group of digits, for its label.
+  // (Digits are 5 lamps wide with 1 between them; a colon is 1 lamp with 2 either side; lamps sit at column + 1.5.)
+  const centres: number[] = [];
+  let start = 0;
+  for (const group of text.split(":")) {
+    const span = group.length * 6 - 1;
+    centres.push(start + (span - 1) / 2 + 1.5);
+    start += span + 5;
+  }
+  const labels = lampLabels(text);
   return (
-    <svg viewBox={`0 0 ${W} 9`} className="hh-lamps" style={{ width: W * 11 }} aria-hidden>
-      {cols.flatMap((col, c) =>
-        col.map((on, r) => <circle key={`${c}-${r}`} cx={c + 1.5} cy={r + 1} r={0.38} className={on ? "hh-lamp-on" : "hh-lamp"} />),
+    <svg viewBox={`0 0 ${W} ${labels.length ? 13.4 : 9}`} className="hh-lamps" style={{ width: W * 11 }} aria-hidden>
+      {cols.flatMap((col, ci) =>
+        col.map((on, r) => <circle key={`${ci}-${r}`} cx={ci + 1.5} cy={r + 1} r={0.38} className={on ? "hh-lamp-on" : "hh-lamp"} />),
       )}
+      {labels.map((label, i) => (
+        <text key={label} x={centres[i]} y={12.4} textAnchor="middle" className="hh-lamp-label">
+          {label}
+        </text>
+      ))}
     </svg>
   );
 }
 
-export function FloorHero({ nowOffset = 0 }: { nowOffset?: number }) {
+/** The floor's finish (scripts/holiday/plaza.py). Graphite, the site's own near-black with one warm pool of sun, was
+ *  chosen (Dec 2026) because the red oxide fought the dark page. The others stay for comparison at /lab/holiday.
+ *  All share one camera, so the countdown's placement is the same for each. */
+export type FloorFinish = "oxide" | "graphite" | "deep-oxide";
+
+export function FloorHero({ nowOffset = 0, finish = "graphite" }: { nowOffset?: number; finish?: FloorFinish }) {
+  const suffix = finish === "oxide" ? "" : `-${finish}`;
   const stageRef = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState<{ layout: keyof typeof PLATES; matrix: string; w: number; h: number; scale: FloorScale } | null>(null);
+  const [view, setView] = useState<{ layout: keyof typeof PLATES; matrix: string; zoom: number; w: number; h: number; scale: FloorScale } | null>(null);
   const [left, setLeft] = useState<number | null>(null);
   const fired = useRef(false);
 
@@ -81,12 +116,17 @@ export function FloorHero({ nowOffset = 0 }: { nowOffset?: number }) {
       const layout = cw / ch < 0.8 ? "phone" : "desktop";
       const plate = PLATES[layout];
       const s = Math.max(cw / plate.width, ch / plate.height);
-      const ox = (cw - plate.width * s) / 2, oy = (ch - plate.height * s) / 2;
+      // The phone plate is cropped from 22% down (object-position in globals.css), the desktop one from the middle.
+      const ox = (cw - plate.width * s) / 2, oy = (ch - plate.height * s) * (layout === "phone" ? 0.22 : 0.5);
       const quad = plate.panel.corners.map(([x, y]) => [ox + x * s, oy + y * s]);
       const [pw, ph] = plate.panel.metres;
       // How big a metre of floor is at the panel's far and near edges, for sizing the walkers by depth.
       const scale = { y0: quad[0][1], ppm0: (quad[1][0] - quad[0][0]) / pw, y1: quad[3][1], ppm1: (quad[2][0] - quad[3][0]) / pw };
-      setView({ layout, matrix: quadMatrix(pw * PX_PER_METRE, ph * PX_PER_METRE, quad), w: cw, h: ch, scale });
+      // Lay the panel out at about the size it shows on screen, so the matrix only adds perspective. Laid out at full
+      // size and shrunk by the matrix (to under half on phones), the browser drew it once and resampled it, which
+      // blurred the lamps and their small labels. Matched to the near edge, the widest, so nothing is ever enlarged.
+      const zoom = (quad[2][0] - quad[3][0]) / (pw * PX_PER_METRE);
+      setView({ layout, matrix: quadMatrix(pw * PX_PER_METRE * zoom, ph * PX_PER_METRE * zoom, quad), zoom, w: cw, h: ch, scale });
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -116,26 +156,40 @@ export function FloorHero({ nowOffset = 0 }: { nowOffset?: number }) {
   const [pw, ph] = plate?.panel.metres ?? [0, 0];
 
   return (
-    <section aria-label="Ghanamaxxing" className="hh-hero">
+    <section aria-label="Ghanamaxxing" className={`hh-hero hh-${finish}`}>
       <h1 className="sr-only">Ghanamaxxing</h1>
       <div ref={stageRef} className="hh-stage">
         <picture>
-          <source media="(min-aspect-ratio: 4/5)" srcSet="/holiday/plaza-desktop.webp" />
-          <img src="/holiday/plaza-phone.webp" alt="" className="hh-plate" fetchPriority="high" draggable={false} />
+          <source media="(min-aspect-ratio: 4/5)" srcSet={`/holiday/plaza-desktop${suffix}.webp`} />
+          <img src={`/holiday/plaza-phone${suffix}.webp`} alt="" className="hh-plate" fetchPriority="high" draggable={false} />
         </picture>
 
         {view && c && (
           <div
-            className={`hh-panel ${serif.className}`}
-            style={{ width: pw * PX_PER_METRE, height: ph * PX_PER_METRE, transform: view.matrix, fontSize: Math.min(pw * PX_PER_METRE * 0.1, 92) }}
+            className="hh-panel-box"
+            style={{ width: pw * PX_PER_METRE * view.zoom, height: ph * PX_PER_METRE * view.zoom, transform: view.matrix }}
             role="timer"
             aria-label={c.done ? `${c.sentence}. It's ${HOLIDAY.year}.` : `${c.sentence}, ${c.lamps} left`}
           >
-            <p className="hh-sentence">{c.sentence}</p>
-            <Lamps text={c.lamps} />
+            <div
+              className={`hh-panel ${finish === "graphite" ? "font-display font-semibold" : serif.className}`}
+              style={{ width: pw * PX_PER_METRE, height: ph * PX_PER_METRE, zoom: view.zoom, fontSize: Math.min(pw * PX_PER_METRE * 0.1, 92) }}
+            >
+              <p className="hh-sentence">{c.sentence}</p>
+              <Lamps text={c.lamps} />
+            </div>
           </div>
         )}
-        {view && <Walkers width={view.w} height={view.h} scale={view.scale} avoid={[view.scale.y0, view.scale.y1]} slots={view.layout === "phone" ? 4 : 5} />}
+        {view && (
+          <Walkers
+            width={view.w}
+            height={view.h}
+            scale={view.scale}
+            avoid={[view.scale.y0 - WORD_ABOVE[view.layout] * (view.scale.y1 - view.scale.y0), view.scale.y1]}
+            metres={WALKER_METRES[view.layout]}
+            slots={view.layout === "phone" ? 4 : 5}
+          />
+        )}
         <div className="hh-fade" aria-hidden />
       </div>
     </section>

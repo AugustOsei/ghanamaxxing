@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { LaunchLogo } from "@/components/launch-logo";
 import { getLaunchType } from "@/config/launch-types";
 import { isOptimizable } from "@/lib/format";
@@ -54,7 +54,9 @@ function BrowseSection({ title, apps, href, linkText, onRefresh }: {
   linkText: string;
   onRefresh?: () => void;
 }) {
-  const titleId = useId();
+  // From the title rather than useId(): useId's ids depend on the tree's shape, which differed between server and
+  // client with the holiday hero above (a hydration warning); the titles are unique on the page.
+  const titleId = `browse-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   return (
     <section aria-labelledby={titleId}>
       <div className="flex flex-wrap items-center justify-between gap-2">

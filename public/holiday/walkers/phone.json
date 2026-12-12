@@ -1,15 +1,16 @@
 {
   "id": "phone",
-  "width": 458,
-  "height": 390,
+  "width": 632,
+  "height": 516,
   "feet": [
-    0.169,
-    0.518
+    0.192,
+    0.508
   ],
   "figure": 0.493,
   "velocity": [
-    -0.1617,
-    0.0069
+    -0.0705,
+    0.0
   ],
-  "seconds": 1.417
+  "seconds": 2.083,
+  "cadence": 0.96
 }

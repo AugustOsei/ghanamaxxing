@@ -1,6 +1,6 @@
 """Render the holiday hero's plate: a polished red-oxide floor in late harmattan sun with GHANAMAXXING set into it.
 
-usage: /Applications/Blender.app/Contents/MacOS/Blender -b --python scripts/holiday/plaza.py -- <phone|desktop> [samples]
+usage: /Applications/Blender.app/Contents/MacOS/Blender -b --python scripts/holiday/plaza.py -- <phone|desktop> [samples] [finish]
 
 Writes public/holiday/plaza-<layout>.png (convert with scripts/holiday/finish.py) and public/holiday/plaza-<layout>.json:
 where the floor's countdown panel lands in the image, so the site can lay its live sentence and lamps into the floor
@@ -23,8 +23,14 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 LAYOUT = argv[0]
 SAMPLES = int(argv[1]) if len(argv) > 1 else 128
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "..", "..", "public", "holiday", f"plaza-{LAYOUT}")
-FONT = os.path.join(HERE, "LibreBaskerville-Bold.ttf")
+# The floor's finish: "oxide" (polished red oxide, the first look), "graphite" (the site's own near-black) or
+# "deep-oxide" (red oxide taken almost to black). Each writes its own plate; the camera is the same for all.
+FINISH = argv[2] if len(argv) > 2 else "oxide"
+OUT = os.path.join(HERE, "..", "..", "public", "holiday", f"plaza-{LAYOUT}" + ("" if FINISH == "oxide" else f"-{FINISH}"))
+# Graphite (the home hero) uses the site's own display face, Fredoka SemiBold (OFL, a static cut of the variable font
+# the site loads), so the hero speaks with the site's voice; the earlier finishes used Libre Baskerville Bold.
+SITE_FACE = FINISH == "graphite"
+FONT = os.path.join(HERE, "Fredoka-SemiBold.ttf" if SITE_FACE else "LibreBaskerville-Bold.ttf")
 
 # Everything in metres; people are about 1.7 m tall.
 LAYOUTS = {
@@ -40,7 +46,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
 
-def oxide(name, light, dark, rough, coat):
+def oxide(name, light, dark, rough, coat, spread=(0.08, 0.1)):
     """Polished red-oxide cement: a soft two-tone mottle and a slightly uneven sheen."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -57,15 +63,26 @@ def oxide(name, light, dark, rough, coat):
     ramp.color_ramp.elements[0].position = 0.35; ramp.color_ramp.elements[0].color = (*dark, 1)
     ramp.color_ramp.elements[1].position = 0.65; ramp.color_ramp.elements[1].color = (*light, 1)
     l.new(mix.outputs[0], ramp.inputs[0]); l.new(ramp.outputs[0], b.inputs["Base Color"])
-    rr = n.new("ShaderNodeMapRange"); rr.inputs[3].default_value = rough - 0.08; rr.inputs[4].default_value = rough + 0.1
+    rr = n.new("ShaderNodeMapRange"); rr.inputs[3].default_value = rough - spread[0]; rr.inputs[4].default_value = rough + spread[1]
     l.new(big.outputs["Fac"], rr.inputs[0]); l.new(rr.outputs[0], b.inputs["Roughness"])
     b.inputs["Coat Weight"].default_value = coat
     b.inputs["Coat Roughness"].default_value = 0.4
     return m
 
 
-FLOOR = oxide("floor", (0.34, 0.075, 0.040), (0.24, 0.048, 0.025), 0.42, 0.12)
-INLAY = oxide("inlay", (0.040, 0.0075, 0.005), (0.030, 0.0055, 0.0035), 0.62, 0.0)
+if FINISH == "graphite":
+    # The page's own graphite, polished, lit by a neutral light: shades of one black, the light a lighter one, so it
+    # reads as part of the site. Only the lamps, the walkers and the confetti bring colour.
+    # The word is a matte, deeper tone, so it reads dark against the lit stone, like the first look's inlay.
+    FLOOR = oxide("floor", (0.060, 0.060, 0.072), (0.048, 0.048, 0.058), 0.3, 0.1, (0.02, 0.02))
+    INLAY = oxide("inlay", (0.007, 0.007, 0.008), (0.005, 0.005, 0.006), 0.75, 0.0)
+elif FINISH == "deep-oxide":
+    # Red oxide taken almost to black: a red cast in the light, near the page's black at the edges.
+    FLOOR = oxide("floor", (0.055, 0.016, 0.011), (0.040, 0.011, 0.008), 0.3, 0.1, (0.02, 0.02))
+    INLAY = oxide("inlay", (0.009, 0.003, 0.002), (0.007, 0.002, 0.0015), 0.75, 0.0)
+else:
+    FLOOR = oxide("floor", (0.34, 0.075, 0.040), (0.24, 0.048, 0.025), 0.42, 0.12)
+    INLAY = oxide("inlay", (0.040, 0.0075, 0.005), (0.030, 0.0055, 0.0035), 0.62, 0.0)
 
 bpy.ops.mesh.primitive_plane_add(size=120)
 bpy.context.object.data.materials.append(FLOOR)
@@ -73,9 +90,9 @@ bpy.context.object.data.materials.append(FLOOR)
 font = bpy.data.fonts.load(FONT)
 for body, x, y in L["words"]:
     cu = bpy.data.curves.new(body, "FONT")
-    cu.body, cu.font, cu.size = body, font, L["size"]
+    cu.body, cu.font, cu.size = body, font, L["size"] * (1.28 if SITE_FACE else 1)  # Fredoka sets smaller
     cu.align_x, cu.align_y = "CENTER", "CENTER"
-    cu.space_character = 1.1
+    cu.space_character = 1.04 if SITE_FACE else 1.1
     cu.extrude = 0.003
     ob = bpy.data.objects.new(body, cu)
     ob.location = (x, y, 0.0)
@@ -83,12 +100,14 @@ for body, x, y in L["words"]:
     bpy.context.collection.objects.link(ob)
 
 # A low sun ahead of the camera and a little to the left: the floor glows toward it and shadows run toward us.
-SUN_EL, SUN_AZ = math.radians(30), math.radians(-8)
+# On the dark finishes the sun sits higher, so its warm pool lands behind the word instead of up at the far edge.
+SUN_EL, SUN_AZ = (math.radians(30), math.radians(-8)) if FINISH == "oxide" else (math.radians(37), math.radians(-3))
 to_sun = Vector((math.sin(SUN_AZ) * math.cos(SUN_EL), math.cos(SUN_AZ) * math.cos(SUN_EL), math.sin(SUN_EL)))
 sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
-sun.data.energy = 3.6
+sun.data.energy = 3.6 if FINISH == "oxide" else 0.42 if FINISH == "graphite" else 2.0  # graphite: the light is only a lighter black
 sun.data.angle = math.radians(3.0)
-sun.data.color = (1.0, 0.60, 0.32)
+# Graphite gets a neutral, very slightly cool light to match the page's blue-grey black; the others a low warm sun.
+sun.data.color = (0.93, 0.95, 1.0) if FINISH == "graphite" else (1.0, 0.60, 0.32)
 sun.rotation_euler = (-to_sun).to_track_quat("-Z", "Y").to_euler()
 bpy.context.collection.objects.link(sun)
 
@@ -103,7 +122,13 @@ sky.sun_elevation, sky.sun_rotation = SUN_EL, -SUN_AZ
 sky.aerosol_density = 6.0  # harmattan dust
 sky.air_density = 1.2
 world.node_tree.links.new(sky.outputs["Color"], bg.inputs["Color"])
-bg.inputs["Strength"].default_value = 0.035
+# On the dark finishes the sky would turn the polished floor milky, so only the sun lights it.
+bg.inputs["Strength"].default_value = 0.035 if FINISH == "oxide" else 0.006
+if FINISH == "graphite":
+    # An even, neutral fill instead of the sky, so the floor's edges sit at the page's own graphite rather than black.
+    world.node_tree.links.remove(bg.inputs["Color"].links[0])
+    bg.inputs["Color"].default_value = (0.17, 0.17, 0.19, 1)
+    bg.inputs["Strength"].default_value = 1.0
 
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
 bpy.context.collection.objects.link(cam)

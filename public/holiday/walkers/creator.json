@@ -1,0 +1,16 @@
+{
+  "id": "creator",
+  "width": 562,
+  "height": 470,
+  "feet": [
+    0.16,
+    0.521
+  ],
+  "figure": 0.491,
+  "velocity": [
+    -0.1233,
+    0.0
+  ],
+  "seconds": 2.125,
+  "cadence": 0.941
+}
