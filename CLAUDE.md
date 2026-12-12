@@ -83,6 +83,9 @@ made. Built by Augustine Osei (August Engine) in one night, launched on X/Linked
 
 ## House rules
 
+- **Adding any app means a full review first:** follow `README.md#new-app-review` and the review rules in `AGENTS.md`
+  (verified links and status, a sourced G-Max note, a homepage screenshot, an official video checked on the site and the
+  maker's channels, the most specific known place for the map pin, and a completion report saying what wasn't found).
 - **Batch commits.** Don't commit/push after every change; wait for a meaningful batch or the owner's go-ahead.
 - **Deploy only when asked** ("push it live"): commit, push, then `npx vercel deploy --prod` (GitHub isn't
   connected to Vercel, so a push alone doesn't deploy). Check the live site afterwards.
