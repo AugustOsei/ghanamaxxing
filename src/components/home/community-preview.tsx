@@ -32,7 +32,6 @@ export function CommunityPreview({ communities }: { communities: DirectoryEntry[
                     <span className="block font-display text-lg font-semibold leading-tight group-hover:underline group-hover:underline-offset-4">{community.name}</span>
                     <span className="mt-0.5 block text-xs text-muted">{community.location}</span>
                   </span>
-                  <span aria-hidden="true" className="text-lg text-muted transition-colors group-hover:text-chalk">↗</span>
                 </a>
               </li>
             ))}

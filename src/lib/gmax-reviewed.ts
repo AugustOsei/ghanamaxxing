@@ -2803,4 +2803,24 @@ export const gmaxReviewed: Record<string, GmaxNote> = {
       { kind: "try", label: "Ask for a live demo", url: "https://acestrack.com/contact?subject=demo" },
     ],
   },
+  trotrolive: {
+    summary: "TrotroLive helps people in Accra take the trotro: type where you’re going and the live map shows the station to board at, each leg of the trip, every stop and the fare. Fares come from the GPRTU’s published fare notices, with the date each took effect. You can pay the driver by Mobile Money by scanning the QR sticker in the trotro or through a USSD code, and ask Ananse, its assistant, how to get somewhere in plain words. It works in any phone browser, and the Android app can save stations and maps for when the signal drops. Live vehicle tracking is being switched on route by route. It’s made by Urban Africa in Osu, Accra.",
+    sources: [
+      { label: "TrotroLive", url: "https://trotro.live/" },
+      { label: "About TrotroLive", url: "https://trotro.live/about" },
+      { label: "TrotroLive on Google Play", url: "https://play.google.com/store/apps/details?id=com.trotro.tech" },
+    ],
+    screenshot: {
+      path: "/gmax/trotrolive.webp",
+      width: 869,
+      height: 960,
+      alt: "TrotroLive’s homepage asks where you want to go and shows route 221B from Madina to Circle on its map.",
+      source: { label: "Screenshot of TrotroLive’s homepage", url: "https://trotro.live/" },
+    },
+    links: [
+      { kind: "try", label: "Open the live map", url: "https://trotro.live/map" },
+      { kind: "try", label: "Check a trotro fare", url: "https://trotro.live/fares" },
+      { kind: "try", label: "Get TrotroLive on Google Play", url: "https://play.google.com/store/apps/details?id=com.trotro.tech" },
+    ],
+  },
 };
