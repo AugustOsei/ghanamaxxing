@@ -1,7 +1,7 @@
 // The holiday hero (src/components/holiday/floor-hero.tsx) runs on the home page between these dates, in Accra time
 // (GMT, so UTC); outside them the home page shows the app ring by itself. `until` is the first day it's gone.
 export const HOLIDAY = {
-  from: Date.UTC(2026, 11, 15),
+  from: Date.UTC(2026, 11, 12), // switched on early, 12 Dec 2026 (was 15 Dec)
   until: Date.UTC(2027, 0, 7),
   /** Midnight on 1 January 2027 in Accra. */
   newYear: Date.UTC(2027, 0, 1),

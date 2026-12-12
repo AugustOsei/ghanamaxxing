@@ -52,7 +52,7 @@ made. Built by Augustine Osei (August Engine) in one night, launched on X/Linked
   asking: tribute/fake notes, kente stripe borders, a green or flag-filled map, the word inside the map, cash
   bundles, POV hands, glossy flags, any looping or crossfaded flag video, sine-wave flags. `/lab/cedi` shows the
   band (`?theme=dark`, `?v=pair` for the unfinished girl-and-boy version with stand-in characters).
-- `src/components/holiday/floor-hero.tsx`: **the home hero from 15 Dec 2026 to 6 Jan 2027** (`src/config/holiday.ts`;
+- `src/components/holiday/floor-hero.tsx`: **the home hero from 12 Dec 2026 (switched on early; planned for 15 Dec) to 6 Jan 2027** (`src/config/holiday.ts`;
   the page picks it by date and goes back to the app ring by itself; also at `/lab/holiday`, where `?now=2026-12-31T23:59:50Z`
   previews midnight; `?floor=oxide` / `?floor=deep-oxide` show the earlier floors; `HOLIDAY_PREVIEW=1` in `.env.local` shows
   it on the local home page early, never set it on Vercel). A polished graphite floor in the page's own blue-grey black, lit by
