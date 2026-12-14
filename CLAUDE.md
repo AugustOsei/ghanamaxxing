@@ -165,6 +165,10 @@ made. Built by Augustine Osei (August Engine) in one night, launched on X/Linked
   (`src/app/opengraph-image.png`, made from the hero letters).
 - The About page says "no rankings or leaderboards", which describes what the site isn't. Left for the owner's voice.
 - `hero.tsx` was reformatted mid-session; formatting is inconsistent with the rest (no Prettier config in repo).
+- The walkers' `.mov` clips must be premultiplied before encoding (`mov_from_webm` in `scripts/holiday/clean_edges.py`):
+  ffmpeg's hevc_videotoolbox labels alpha as premultiplied but passes straight colour through, which drew a pale fringe
+  and white specks round every walker on iPhones (fixed 14 Dec 2026). Walkers now enter and leave by their body
+  (`body` in each clip's JSON), not the whole clip with its shadow, and their clips download one at a time.
 - Safari HEVC playback was only tested via a Chrome simulation of Safari's autoplay rules, not in real Safari. That includes the
   holiday walkers' `.mov` clips (12 Dec 2026: the Claude app had no Screen Recording permission, so Safari couldn't be looked at).
 - Listings with no city have no map pin, so the map legend leaves them out.

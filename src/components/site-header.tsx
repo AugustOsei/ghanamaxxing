@@ -8,7 +8,7 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-2 sm:h-14 sm:flex-nowrap sm:py-0">
         <Link href="/" aria-label="Ghanamaxxing home" className="flex shrink-0 items-center gap-2 font-display text-lg font-semibold tracking-tight">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/hero/letters/G-satin-gold.webp" alt="" width={22} height={25} className="h-[25px] w-auto" />
+          <img src="/hero/letters/G-satin-gold-75.webp" alt="" width={22} height={25} className="h-[25px] w-auto" />
           <span className="hidden lg:inline">ghanamaxxing</span>
         </Link>
         <SiteSearch />

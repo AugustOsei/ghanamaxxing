@@ -21,6 +21,8 @@ export type WalkerClip = {
   /** How fast they move, in clip widths and heights per second. Negative x walks to the left. */
   velocity: number[];
   seconds: number;
+  /** Where the figure itself is across the clip, as fractions of its width; the rest is its shadow. */
+  body?: number[];
 };
 
 export type Walker = WalkerClip & {

@@ -72,4 +72,8 @@ share_card()
 icon(512, True).save(f"{APP}/icon.png", optimize=True)
 icon(180, False).convert("RGB").save(f"{APP}/apple-icon.png", optimize=True)
 icon(256, True).save(f"{APP}/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+# The header's G, shown 25px tall: three times that, for sharp phone screens. The full letter is 68 KB and was
+# preloaded on every page for a 25px logo.
+g = Image.open(f"{LETTERS}/G-satin-gold.webp").convert("RGBa")
+g.resize((round(75 * g.width / g.height), 75), Image.LANCZOS).convert("RGBA").save(f"{LETTERS}/G-satin-gold-75.webp", quality=90, method=6)
 print("done")

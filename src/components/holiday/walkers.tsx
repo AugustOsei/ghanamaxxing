@@ -46,7 +46,13 @@ type Trip = {
   span: [number, number]; // the band of floor their feet cover on the way across
   startAt: number; // ms: when they set off from the edge
   ready: boolean; // their clip is playing
+  shownAt: number; // ms: when they first showed (they fade in)
+  goneAt: number; // ms: when their body left the floor (their trailing shadow fades out)
 };
+
+/** The figure's own left and right edges in the clip (the rest is shadow), as fractions of its width. */
+const bodyOf = (w: Walker) => w.body ?? [0, 1];
+const FADE_MS = 450;
 
 export function Walkers({ width, height, scale, avoid, metres, slots }: {
   width: number;
@@ -65,7 +71,10 @@ export function Walkers({ width, height, scale, avoid, metres, slots }: {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (connection?.saveData) return;
+    // On a 2G-speed connection (where the browser says so; Safari doesn't), two at a time is plenty.
+    const out = /2g/.test(connection?.effectiveType ?? "") ? Math.min(2, slots) : slots;
 
     let alive = true;
     const players = videos.current;
@@ -134,6 +143,7 @@ export function Walkers({ width, height, scale, avoid, metres, slots }: {
       return null;
     };
 
+    let queue = Promise.resolve();
     const send = (slot: number, now: number, delay: number) => {
       trips[slot] = null;
       const v = players[slot];
@@ -156,20 +166,34 @@ export function Walkers({ width, height, scale, avoid, metres, slots }: {
       const dir = walker.velocity[0] > 0 ? 1 : -1;
       const { w } = sizeAt(walker, y);
       const W = live.current.width;
-      // Start with the whole clip (figure and shadow) just past the edge they walk in from.
-      const x = dir > 0 ? -(1 - walker.feet[0]) * w - 4 : W + walker.feet[0] * w + 4;
-      const trip: Trip = { walker, x, y, dir, span: span(walker, y), startAt: now + delay, ready: false };
+      // Start with their body just past the edge they walk in from. (Not the whole clip: their shadow is cast to the
+      // right, so someone walking right spent four or five seconds as a shadow sliding in alone before they appeared.
+      // The part of the shadow already on the floor fades in with them.)
+      const [b0, b1] = bodyOf(walker);
+      const x = (dir > 0 ? -b1 * w - 4 : W - b0 * w + 4) + walker.feet[0] * w;
+      const trip: Trip = { walker, x, y, dir, span: span(walker, y), startAt: now + delay, ready: false, shownAt: 0, goneAt: 0 };
       trips[slot] = trip;
       lastIn[slot] = walker.id;
       v.style.opacity = "0";
-      v.onplaying = () => {
-        if (trips[slot] === trip) trip.ready = true;
-      };
-      v.src = clipUrl(walker.id);
-      v.defaultPlaybackRate = paceOf(walker);
-      v.playbackRate = paceOf(walker);
-      v.currentTime = Math.random() * walker.seconds;
-      v.play()?.catch(() => {});
+      // One clip downloads at a time: on mobile data, four or five fetched together all arrived late, so the first
+      // walker waited for everyone's. Each waits for the one before it to play (or a few seconds, if it stalls).
+      queue = queue.then(
+        () =>
+          new Promise<void>((done) => {
+            if (!alive || trips[slot] !== trip) return done();
+            const timeout = window.setTimeout(done, 4000);
+            v.onplaying = () => {
+              clearTimeout(timeout);
+              if (trips[slot] === trip) trip.ready = true;
+              done();
+            };
+            v.src = clipUrl(walker.id);
+            v.defaultPlaybackRate = paceOf(walker);
+            v.playbackRate = paceOf(walker);
+            v.currentTime = Math.random() * walker.seconds;
+            v.play()?.catch(() => {});
+          }),
+      );
     };
 
     let raf = 0;
@@ -186,17 +210,23 @@ export function Walkers({ width, height, scale, avoid, metres, slots }: {
           v.style.opacity = "0";
           return;
         }
+        if (!trip.shownAt) trip.shownAt = now;
         const { w, h } = sizeAt(trip.walker, trip.y);
         // The clip's velocity is in clip widths and heights per second.
         trip.x += trip.walker.velocity[0] * w * paceOf(trip.walker) * dt;
         trip.y += trip.walker.velocity[1] * h * paceOf(trip.walker) * dt;
-        v.style.opacity = "1";
+        const fadeIn = Math.min(1, (now - trip.shownAt) / FADE_MS);
+        const fadeOut = trip.goneAt ? 1 - (now - trip.goneAt) / FADE_MS : 1;
+        v.style.opacity = String(Math.max(0, Math.min(fadeIn, fadeOut)));
         v.style.width = `${w}px`;
         v.style.transform = `translate3d(${trip.x - trip.walker.feet[0] * w}px, ${trip.y - trip.walker.feet[1] * h}px, 0)`;
         v.style.zIndex = String(Math.round(trip.y));
-        // Gone once the whole clip is past the far edge.
-        const gone = trip.dir > 0 ? trip.x - trip.walker.feet[0] * w > W + 4 : trip.x + (1 - trip.walker.feet[0]) * w < -4;
-        if (gone) {
+        // Gone once their body is past the far edge; a shadow trailing behind someone walking left fades out.
+        const [b0, b1] = bodyOf(trip.walker);
+        const left = trip.x - trip.walker.feet[0] * w;
+        const gone = trip.dir > 0 ? left + b0 * w > W + 4 : left + b1 * w < -4;
+        if (gone && !trip.goneAt) trip.goneAt = now;
+        if (trip.goneAt && now - trip.goneAt >= FADE_MS) {
           v.style.opacity = "0";
           send(s, now, 300 + Math.random() * 1500);
         }
@@ -208,16 +238,14 @@ export function Walkers({ width, height, scale, avoid, metres, slots }: {
       if (!alive) return;
       last = performance.now();
       // They walk in one after another, not all at once.
-      for (let s = 0; s < slots; s++) send(s, last, s * 900 + Math.random() * 600);
+      // The first sets off as soon as their clip plays; the rest follow one by one.
+      for (let s = 0; s < out; s++) send(s, last, s ? s * 900 + Math.random() * 600 : 0);
       raf = requestAnimationFrame(tick);
     };
-    // Shortly after the hero has painted, without waiting for the rest of the page (the map and listing images
-    // below can take many seconds on mobile data); each clip is small and only loads when its walker sets off.
-    let timer = 0;
-    const later = () => {
-      timer = window.setTimeout(begin, 900);
-    };
-    later();
+    // Right after the hero has painted (this runs after hydration, long after the floor image has arrived), without
+    // waiting for the rest of the page (the map and listing images below can take many seconds on mobile data). It
+    // waited 0.9 s more until 14 Dec 2026; the clips load one at a time, so they don't hold up anything else.
+    const timer = window.setTimeout(begin, 50);
 
     const onVis = () => players.forEach((v) => (document.hidden ? v?.pause() : v?.getAttribute("src") && v.play()?.catch(() => {})));
     document.addEventListener("visibilitychange", onVis);

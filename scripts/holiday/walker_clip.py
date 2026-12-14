@@ -486,7 +486,7 @@ if IN_PLACE is not None and len(rgba) > 2:
     print(f"{wid}: loop drift {dx:+.1f}, {dy:+.1f} px closed")
 # No pale fringe from the studio floor, no stray grey specks (clean_edges.py).
 sys.path.insert(0, str(Path(__file__).parent))
-from clean_edges import clean  # noqa: E402
+from clean_edges import clean, mov_from_webm  # noqa: E402
 rgba = [clean(f) for f in rgba]
 webm, mov = OUT / f"{wid}.webm", OUT / f"{wid}.mov"
 enc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{cw}x{ch}", "-r", str(FPS), "-i", "-",
@@ -496,9 +496,7 @@ for f in rgba:
     enc.stdin.write(f.tobytes())
 enc.stdin.close()
 enc.wait()
-subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-c:v", "libvpx-vp9", "-i", str(webm), "-c:v", "hevc_videotoolbox", "-alpha_quality", "0.7",
-                "-q:v", "40",  # constant quality: about half the size of a fixed bitrate, no visible loss at this size
-                "-tag:v", "hvc1", "-allow_sw", "1", "-an", str(mov)], check=True)
+mov_from_webm(webm, mov)  # premultiplied, or Safari draws a pale fringe (clean_edges.py)
 
 # Feet: the lowest figure pixel near the track's x, as a fraction of the crop. Speed: crop widths per second.
 p = crop(person[loop[len(loop) // 2]], loop[len(loop) // 2])
@@ -514,6 +512,11 @@ meta = {
     "velocity": [round(float(kx * FPS / cw), 4), round(float(ky * FPS / ch), 4)],
     "seconds": round(len(rgba) / FPS, 3),
 }
+# Where the figure itself is across the clip (the rest is its shadow, cast to the right), as fractions of its width:
+# the page brings them on and off by their body, not the whole clip, or a right-walker's shadow slid in alone for
+# seconds before anyone appeared.
+_cols = np.where(np.stack([f[: int(feet_y * ch) + 3, :, 3] > 200 for f in rgba]).any((0, 1)))[0]
+meta["body"] = [round(float(_cols.min() / cw), 3), round(float(_cols.max() / cw), 3)]
 (OUT / f"{wid}.json").write_text(json.dumps(meta, indent=2))
 print(meta, webm.stat().st_size // 1024, "KB webm,", mov.stat().st_size // 1024, "KB mov")
 

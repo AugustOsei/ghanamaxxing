@@ -1,6 +1,7 @@
 """Clean the edges of a finished walker clip: no pale fringe, no stray grey specks.
 
 usage: python3 scripts/holiday/clean_edges.py <id> [<id> ...]   (run from the repo root; rewrites <id>.webm and <id>.mov)
+       python3 scripts/holiday/clean_edges.py --mov <id> [<id> ...]   (only remakes <id>.mov from <id>.webm)
 walker_clip.py runs clean() on every new clip before encoding, so this CLI is only for clips cut before it existed.
 
 The figures were generated on a pale studio floor, so the background remover's soft edge pixels carry some of that
@@ -55,12 +56,27 @@ def encode(frames, w, h, fps, webm, mov):
         enc.stdin.write(f.tobytes())
     enc.stdin.close()
     enc.wait()
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-c:v", "libvpx-vp9", "-i", str(webm), "-c:v", "hevc_videotoolbox", "-alpha_quality", "0.7",
-                    "-q:v", "40", "-tag:v", "hvc1", "-allow_sw", "1", "-an", str(mov)], check=True)
+    mov_from_webm(webm, mov)
+
+
+def mov_from_webm(webm, mov):
+    """The Safari copy: HEVC with alpha, premultiplied. ffmpeg's hevc_videotoolbox labels its alpha as premultiplied
+    (AlphaChannelMode in the sample description) but passes the colour through as it gets it, and the WebM decodes to
+    straight alpha. Safari believes the label, so every soft edge pixel was drawn at full colour on top of the floor:
+    a pale fringe and white specks round each walker on iPhones (Safari and Chrome alike, both WebKit), seen 14 Dec
+    2026. Premultiplying first makes the pixels match the label. q 50 (was 40) keeps the laptop and tablet crisp and
+    still comes out smaller than the old straight-alpha files."""
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-c:v", "libvpx-vp9", "-i", str(webm), "-vf", "format=rgba,premultiply=inplace=1",
+                    "-c:v", "hevc_videotoolbox", "-alpha_quality", "0.7", "-q:v", "50", "-tag:v", "hvc1", "-allow_sw", "1", "-an", str(mov)], check=True)
 
 
 if __name__ == "__main__":
     import json
+    if sys.argv[1] == "--mov":
+        for wid in sys.argv[2:]:
+            mov_from_webm(DIR / f"{wid}.webm", DIR / f"{wid}.mov")
+            print(wid, (DIR / f"{wid}.mov").stat().st_size // 1024, "KB mov")
+        sys.exit()
     for wid in sys.argv[1:]:
         meta = json.loads((DIR / f"{wid}.json").read_text())
         W, H = meta["width"], meta["height"]

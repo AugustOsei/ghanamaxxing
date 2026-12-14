@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AppRingHero, type RingApp } from "@/components/apps-ring/app-ring-hero";
-import { FloorHero } from "@/components/holiday/floor-hero";
+import type { RingApp } from "@/components/apps-ring/app-ring-hero";
+import { HomeHero } from "@/components/home/home-hero";
 import { isHolidaySeason } from "@/config/holiday";
 import { CategoryGrid } from "@/components/home/category-grid";
 import { CommunityPreview } from "@/components/home/community-preview";
@@ -71,14 +71,12 @@ export default async function HomePage() {
           ring: the listings themselves round Ghana's flag. It replaced the cedi band (Nov 2026), which is still at
           /lab/cedi; the original letters hero is in src/components/hero/hero.tsx. The page revalidates every minute,
           so the switch happens by itself. HOLIDAY_PREVIEW=1 in .env.local shows it early, locally only. */}
-      {holiday ? (
-        <FloorHero />
-      ) : (
-        <AppRingHero
-          apps={dailyShuffle(launches).map(({ slug, name, tagline, type, city, logo_url }): RingApp => ({ slug, name, tagline, type, city, logo_url }))}
-          total={launches.length}
-        />
-      )}
+      <HomeHero
+        holiday={holiday}
+        // (Not sent to the page while the holiday floor shows.)
+        apps={holiday ? [] : dailyShuffle(launches).map(({ slug, name, tagline, type, city, logo_url }): RingApp => ({ slug, name, tagline, type, city, logo_url }))}
+        total={launches.length}
+      />
 
       {/* The Adinkra wall carries on from the app ring; under the holiday floor it would be a second texture. */}
       <div className={holiday ? undefined : "gm-adinkra"}>
